@@ -1,7 +1,8 @@
 # Nucleo
 
 Le parti comuni delle suite di webapp (testata, sessioni, Resoconto, «Personalizza», «Come si usa», impostazioni, temi, caratteri).
-Le suite le caricano da `https://prof-pedrelli.github.io/nucleo/v1/`: non ne tengono copie.
+Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano. Fa eccezione Circuiti, che per ora tiene copie di alcuni file
+(vedi [Chi lo usa](#chi-lo-usa)).
 
 ## Regole
 - Le parti comuni si cambiano **solo qui**, mai nelle suite.
@@ -39,6 +40,7 @@ Si torna indietro con il codice, non con i dati già salvati nei browser.
 
 ### Che cosa i controlli non vedono
 Difetti grafici, comportamenti sbagliati dentro le singole app, le app 01 e 02 di Circuiti (usano copie), PC di scuola, touchpad e tocco.
+Nemmeno la dashboard: se cambia un file che carica (vedi [Chi lo usa](#chi-lo-usa)), si apre a mano.
 
 ## Home
 `js/home.js` e `css/home.css`: una fila scorrevole di tasselli per ogni gruppo, file in ordine casuale per 2 ore.
@@ -65,5 +67,11 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 `chiave` separa i salvataggi delle suite e non va cambiata.
 
 ## Chi lo usa
-Logica Lab e Labirinti. Circuiti non ancora. I test delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
+- **Logica Lab e Labirinti:** caricano da qui tutte le parti comuni.
+- **Circuiti:** carica da qui solo la home (`home.js`, `home.css`). Le app 01 e 02 usano copie di `levels`, `messages`, `tiles-core` e `session`,
+  in `circuiti/shared/core/`; tutte le app usano una copia di `temi-suite.css`. L'originale è sempre qui.
+- **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
+  `base.css`, `temi-suite.css` e `themes.css`.
+
+I test delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
 che li esegue con questo repo clonato nella cartella accanto.

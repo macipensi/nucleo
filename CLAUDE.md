@@ -1,6 +1,6 @@
 # CLAUDE.md – Nucleo
 
-Parti comuni delle suite Logica Lab, Labirinti e Circuiti (repo pubblico). Leggi prima il `README.md`: contiene la **procedura per ogni modifica**.
+Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (repo pubblico). Leggi prima il `README.md`: contiene la **procedura per ogni modifica**.
 
 ## Come lavorare con prof
 - Rispondi in italiano, in modo conciso.
