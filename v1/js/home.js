@@ -4,6 +4,7 @@
    - Nella fila l'ordine è quello di `livello`.
    - Sul tassello: logo (o `icon`), nome breve (`breve`, se manca `title`), «Nuova» e «Da riprendere».
    - La descrizione compare al passaggio del mouse o con il fuoco da tastiera.
+   - Nella testata, «Tutte le suite» porta alla dashboard (non nella dashboard stessa).
    Le sessioni si aprono dal pulsante in testata (header.js). */
 (function () {
   /* «Nuova»: dal giorno di `pubblicata` (AAAA-MM-GG, in apps.js) per 30 giorni di calendario. */
@@ -19,6 +20,19 @@
 
   const root = document.getElementById('gruppi');
   if (!root) return;
+
+  /* «Tutte le suite»: prima del primo pulsante della testata, dove nelle app sta «Tutte le app».
+     Indirizzo completo, perché una suite può stare anche su un altro sito. Senza testata o pulsante non si aggiunge. */
+  const TUTTE_LE_SUITE = 'https://prof-pedrelli.github.io/suite-dashboard/';
+  const primoPulsante = document.querySelector('header button');
+  if (primoPulsante && (LogicaLab.suite || {}).chiave !== 'dashboard') {
+    const a = document.createElement('a');
+    a.className = 'tutte-le-suite';
+    a.href = TUTTE_LE_SUITE;
+    a.textContent = 'Tutte le suite';
+    primoPulsante.before(a);
+  }
+
   const apps = LogicaLab.apps || [];
   const DURATA = 2 * 60 * 60 * 1000;
   const CHIAVE = (((LogicaLab.suite || {}).chiave) || 'logicalab') + '.home.ordine.v1';

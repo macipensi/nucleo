@@ -2,9 +2,10 @@
 
      node strumenti/prova.js
 
-   Servono i repo logica-lab, labirinti e circuiti nella cartella accanto, aggiornati al loro main, e Playwright.
+   Servono i repo logica-lab, labirinti, circuiti e suite-dashboard nella cartella accanto, aggiornati al loro main, e Playwright.
+   La dashboard non è una suite, ma carica il nucleo: qui si controlla insieme a loro.
    1. test di tutte le suite;
-   2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori;
+   2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori, e «Tutte le suite» c'è solo nelle loro home;
    3. mini-giro: una sessione iniziata si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
    4. elenco delle suite che usano i file cambiati, per REGISTRO.md.
    Le pagine si aprono al loro indirizzo vero, ma ogni file viene letto dal disco: i siti pubblicati non sono toccati.
@@ -17,8 +18,11 @@ const { execFile, execFileSync } = require('child_process');
 
 const NUCLEO = path.resolve(__dirname, '..');
 const ACCANTO = path.dirname(NUCLEO);
-const SUITE = ['logica-lab', 'labirinti', 'circuiti'];
+const SUITE = ['logica-lab', 'labirinti', 'circuiti', 'suite-dashboard'];
 const SITO = 'https://prof-pedrelli.github.io';
+/* Le pagine con il collegamento «Tutte le suite»: in tutte le altre non deve esserci. */
+const HOME = ['logica-lab/index.html', 'labirinti/index.html', 'circuiti/index.html'];
+const TUTTE_LE_SUITE = SITO + '/suite-dashboard/';
 /* Le chiavi sono scritte qui apposta: non devono cambiare. */
 const GIRI = [
   { pagina: 'logica-lab/apps/star-battle-errori/index.html', chiave: 'logicalab' },
@@ -121,6 +125,9 @@ async function apriPagine(browser, usatiDa) {
     try {
       await pagina.goto(SITO + '/' + nome, { waitUntil: 'load' });
       await pagina.waitForTimeout(400);                      // alcune parti si montano subito dopo il caricamento
+      const link = await pagina.evaluate(() => [...document.querySelectorAll('a')].filter(a => a.textContent.trim() === 'Tutte le suite').map(a => a.href));
+      const attesi = HOME.includes(nome) ? TUTTE_LE_SUITE : '';
+      if (link.join() !== attesi) stato.errori.push('«Tutte le suite»: ' + (attesi ? 'atteso un collegamento a ' + attesi : 'non deve esserci') + ', trovato ' + (link.join() || 'nessuno'));
     } catch (e) { stato.errori.push(e.message.split('\n')[0]); }
     await contesto.close();
     stato.usati.forEach(u => usatiDa[s].add(u));
