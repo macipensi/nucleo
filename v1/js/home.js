@@ -6,6 +6,17 @@
    - La descrizione compare al passaggio del mouse o con il fuoco da tastiera.
    Le sessioni si aprono dal pulsante in testata (header.js). */
 (function () {
+  /* «Nuova»: dal giorno di `pubblicata` (AAAA-MM-GG, in apps.js) per 30 giorni di calendario. */
+  const GIORNI_NUOVA = 30;
+  function eNuova(pubblicata, oggi) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pubblicata || '');
+    if (!m) return false;
+    const ora = oggi || new Date();
+    const giorni = (Date.UTC(ora.getFullYear(), ora.getMonth(), ora.getDate()) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000;
+    return giorni >= 0 && giorni < GIORNI_NUOVA;
+  }
+  LogicaLab.home = { eNuova: eNuova };
+
   const root = document.getElementById('gruppi');
   if (!root) return;
   const apps = LogicaLab.apps || [];
@@ -93,7 +104,7 @@
     }
     t.appendChild(el('span', 'tassello__nome', app.breve || app.title));
 
-    const nuova = !soon && app.nuova, ripresa = !soon && daRiprendere(app.id);
+    const nuova = !soon && eNuova(app.pubblicata), ripresa = !soon && daRiprendere(app.id);
     if (soon) t.appendChild(el('span', 'tag tassello__segno tassello__segno--nuova', 'In arrivo'));
     if (nuova) t.appendChild(el('span', 'tag tassello__segno tassello__segno--nuova', 'Nuova'));
     if (ripresa) t.appendChild(el('span', 'tag tag--ok tassello__segno tassello__segno--ripresa', '▶'));
