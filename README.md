@@ -8,6 +8,38 @@ Le suite le caricano da `https://prof-pedrelli.github.io/nucleo/v1/`: non ne ten
 - Ciò che si carica su `main` arriva **subito in tutte le suite**: prima si prova in ognuna.
 - Correzioni e aggiunte compatibili vanno in `v1/`; un cambiamento che può rompere qualcosa va in `v2/`.
 
+## Procedura per ogni modifica
+1. Un ramo nuovo, che contiene l'ultimo `main`.
+2. Con `logica-lab`, `labirinti` e `circuiti` nella cartella accanto, aggiornati al loro `main`:
+
+       node strumenti/prova.js
+
+   Lancia i test delle tre suite, apre tutte le loro pagine con il nucleo del ramo, fa un mini-giro (inizia una sessione, ricarica, controlla che
+   ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa) ed elenca le suite che usano i file cambiati.
+   Serve Playwright. Dura circa due minuti. **Se l'esito non è «tutto a posto», o lo script non parte, non si unisce.**
+3. Una riga in [`REGISTRO.md`](REGISTRO.md). Dopo i controlli può cambiare solo quel file; se cambia altro, o se `main` va avanti, si rifanno.
+4. Unione con una pull request, solo con l'ok di prof, meglio fuori dall'orario di lezione.
+5. Dopo circa 10 minuti (i browser tengono i file per quel tempo) si apre online un'app per ogni suite segnata. Nel registro va solo se qualcosa non va.
+
+### Casi particolari
+- **Un test fallisce già su `main`:** ci si ferma e lo si dice a prof; le suite non si correggono da qui.
+- **File che dipendono l'uno dall'altro:** per circa 10 minuti un browser può mescolare file vecchi e nuovi. Se la mescolanza romperebbe la pagina,
+  la modifica si divide in due unioni, ognuna compatibile con quella prima.
+- **Formato dei salvataggi:** aggiungere campi va bene se il codice vecchio continua a leggere i dati. Un formato incompatibile va in `v2/` **e** con un nome
+  nuovo dopo la `chiave` della suite (che resta uguale): altrimenti `v1/` e `v2/` leggerebbero gli stessi dati.
+- **Serve un adattamento in una suite:** prima si unisce qui una versione compatibile, poi la suite si adatta nel suo progetto.
+- **File che Circuiti tiene in copia** (`levels`, `messages`, `tiles-core`, `session`, `temi-suite.css`): nel registro si scrive «copia da aggiornare».
+
+### Tornare alla versione precedente
+1. Su GitHub si apre la pull request unita e si preme **Revert**: GitHub ne prepara una nuova che annulla la modifica.
+2. Su quel ramo si fanno i controlli e si aggiunge una riga al registro; poi si unisce, con l'ok di prof. Online arriva dopo circa 10 minuti.
+
+Se «Revert» segnala un conflitto con modifiche successive, si rimettono a mano i file di prima in una pull request normale.
+Si torna indietro con il codice, non con i dati già salvati nei browser.
+
+### Che cosa i controlli non vedono
+Difetti grafici, comportamenti sbagliati dentro le singole app, le app 01 e 02 di Circuiti (usano copie), PC di scuola, touchpad e tocco.
+
 ## Home
 `js/home.js` e `css/home.css`: una fila scorrevole di tasselli per ogni gruppo, file in ordine casuale per 2 ore.
 In `apps.js` il campo `breve` è il nome scritto sul tassello (se manca si usa `title`); `livello` ordina la fila.
