@@ -6,6 +6,12 @@ main.container { padding-top: .6rem; }
 main > section:first-child:not(.card) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
 main > section:first-child:not(.card) > * { margin: 0; }
 
+/* «Tutte le suite» (home.js): l'aspetto è quello dei collegamenti di ogni testata.
+   Sui telefoni più stretti è un po' più piccolo, altrimenti la testata di Circuiti esce dallo schermo. */
+@media (max-width: 340px) { .tutte-le-suite { font-size: .85rem; } }
+/* L'anello di fuoco prende il colore del testo: in Circuiti quello solito si confonde con la testata. */
+.tutte-le-suite:focus-visible { outline-color: currentColor; }
+
 #gruppi { margin-top: .5rem; }
 #gruppi > .group + .group { margin-top: .5rem; }
 #gruppi ~ .card { margin-top: 2rem; }

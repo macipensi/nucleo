@@ -11,11 +11,12 @@ Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano. Fa
 
 ## Procedura per ogni modifica
 1. Un ramo nuovo, che contiene l'ultimo `main`.
-2. Con `logica-lab`, `labirinti` e `circuiti` nella cartella accanto, aggiornati al loro `main`:
+2. Con `logica-lab`, `labirinti`, `circuiti` e `suite-dashboard` nella cartella accanto, aggiornati al loro `main`:
 
        node strumenti/prova.js
 
-   Lancia i test delle tre suite, apre tutte le loro pagine con il nucleo del ramo, fa un mini-giro (inizia una sessione, ricarica, controlla che
+   Lancia i test delle tre suite e della dashboard, apre tutte le loro pagine con il nucleo del ramo, controlla che «Tutte le suite» ci sia solo
+   nelle tre home, fa un mini-giro (inizia una sessione, ricarica, controlla che
    ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa) ed elenca le suite che usano i file cambiati.
    Serve Playwright. Dura circa due minuti. **Se l'esito non è «tutto a posto», o lo script non parte, non si unisce.**
 3. Una riga in [`REGISTRO.md`](REGISTRO.md). Dopo i controlli può cambiare solo quel file; se cambia altro, o se `main` va avanti, si rifanno.
@@ -40,11 +41,16 @@ Si torna indietro con il codice, non con i dati già salvati nei browser.
 
 ### Che cosa i controlli non vedono
 Difetti grafici, comportamenti sbagliati dentro le singole app, le app 01 e 02 di Circuiti (usano copie), PC di scuola, touchpad e tocco.
-Nemmeno la dashboard: se cambia un file che carica (vedi [Chi lo usa](#chi-lo-usa)), si apre a mano.
 
 ## Home
 `js/home.js` e `css/home.css`: una fila scorrevole di tasselli per ogni gruppo, file in ordine casuale per 2 ore.
 In `apps.js` il campo `breve` è il nome scritto sul tassello (se manca si usa `title`); `livello` ordina la fila.
+
+### «Tutte le suite»
+`home.js` aggiunge da solo il collegamento alla dashboard nella testata, prima del primo pulsante. Vale anche per le suite nuove, se la loro home
+ha un `<header>` con almeno un pulsante, caricato prima di `home.js`; altrimenti la home funziona, senza collegamento.
+Non compare nella dashboard (chiave `dashboard`) né nelle app, che non caricano `home.js`. L'indirizzo è scritto solo in `home.js`
+(e in `strumenti/prova.js`, che lo controlla). Una suite nuova va aggiunta a `SUITE` e `HOME` in `prova.js`.
 
 ### Nomi brevi (`breve`)
 - Dicono che cosa si fa, in 2-3 parole; `title` si usa dove il nome compare senza la serie (Resoconto, sessioni).
@@ -68,9 +74,9 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 
 ## Chi lo usa
 - **Logica Lab e Labirinti:** caricano da qui tutte le parti comuni.
-- **Circuiti:** carica da qui solo la home (`home.js`, `home.css`). Le app 01 e 02 usano copie di `levels`, `messages`, `tiles-core` e `session`,
+- **Circuiti:** carica da qui solo la home (`home.js`, `home.css`), compreso «Tutte le suite». Le app 01 e 02 usano copie di `levels`, `messages`, `tiles-core` e `session`,
   in `circuiti/shared/core/`; tutte le app usano una copia di `temi-suite.css`. L'originale è sempre qui.
-- **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
+- **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
 
 I test delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
