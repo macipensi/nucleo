@@ -8,6 +8,10 @@ Le suite le caricano da `https://prof-pedrelli.github.io/nucleo/v1/`: non ne ten
 - Ciò che si carica su `main` arriva **subito in tutte le suite**: prima si prova in ognuna.
 - Correzioni e aggiunte compatibili vanno in `v1/`; un cambiamento che può rompere qualcosa va in `v2/`.
 
+## Home
+`js/home.js` e `css/home.css`: una fila scorrevole di tasselli per ogni gruppo, file in ordine casuale per 2 ore.
+In `apps.js` il campo `breve` è il nome scritto sul tassello (se manca si usa `title`); `livello` ordina la fila.
+
 ## Colonna della sessione
 `js/tiles.js` crea `.tiles-col`, un riquadro unico con due zone. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
 («Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto». Zona 2, `.tiles-extra`: sotto una linea,
