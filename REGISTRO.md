@@ -5,6 +5,7 @@ Una riga per ogni modifica, la più recente in alto. La procedura è nel [README
 
 | Data | Che cosa cambia | File | Suite da ricontrollare | Esito | Pull request |
 |---|---|---|---|---|---|
+| 2026-12-27 | «Tutte le suite»: collegamento alla dashboard nelle home; `prova.js` controlla anche la dashboard | `v1/js/home.js`, `v1/css/home.css`, `strumenti/prova.js`, `README.md` | Logica Lab, Labirinti, Circuiti, dashboard | tutto a posto | [4](https://github.com/prof-pedrelli/nucleo/pull/4) |
 | 2026-12-27 | Documenti: chi usa il nucleo e come (Circuiti, dashboard) | `README.md`, `CLAUDE.md` | nessuna: `v1/` non cambia | tutto a posto | [3](https://github.com/prof-pedrelli/nucleo/pull/3) |
 | 2026-12-27 | Procedura minima, registro, script dei controlli, `CLAUDE.md` | `README.md`, `REGISTRO.md`, `CLAUDE.md`, `strumenti/prova.js` | nessuna: `v1/` non cambia | tutto a posto | [2](https://github.com/prof-pedrelli/nucleo/pull/2) |
 | 2026-12-27 | Punto di partenza del registro: commit `2a30b29` | | | | |
