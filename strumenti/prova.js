@@ -6,7 +6,7 @@
    La dashboard non è una suite, ma carica il nucleo: qui si controlla insieme a loro.
    1. test di tutte le suite;
    2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori, e «Tutte le suite» c'è solo nelle loro home;
-   3. mini-giro: una sessione iniziata si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
+   3. mini-giro: una sessione iniziata (in Circuiti anche con una prova svolta) si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
    4. elenco delle suite che usano i file cambiati, per REGISTRO.md.
    Le pagine si aprono al loro indirizzo vero, ma ogni file viene letto dal disco: i siti pubblicati non sono toccati.
    Esce con 0 se si può unire, 1 se qualcosa non va, 2 se i controlli non possono partire. */
@@ -35,12 +35,19 @@ const CON_CIRCUITI = [                                         // finestre propr
   ['scegliere l\'allenamento libero', p => p.check('input[name="sd-goal"][value="libera"]')],
   ['premere «Inizia»', p => p.click('[data-suite-modal] button[type="submit"]')]
 ];
-/* `prefissi`: come cominciano le chiavi di ciò che la suite salva. Sono scritti qui apposta: non devono cambiare. */
+/* I gesti per svolgere una prova. Gli esercizi sono casuali: conta che la prova sia registrata, non che sia giusta. */
+const PROVA_TRAINER = [['scegliere una risposta', p => p.click('[data-answer] >> nth=0')]];
+const PROVA_CONNECTOR = [
+  ['mettere un filo', async p => { await p.click('.bb-hole-group >> nth=0'); await p.click('.bb-hole-group >> nth=12'); }],
+  ['premere «Verifica»', p => p.click('#btn-verify')]
+];
+/* `prefissi`: come cominciano le chiavi di ciò che la suite salva. Sono scritti qui apposta: non devono cambiare.
+   `prova`: facoltativa; se c'è, dopo l'inizio della sessione si svolge una prova e si controlla che sia contata. */
 const GIRI = [
   { pagina: 'logica-lab/apps/star-battle-errori/index.html', prefissi: ['logicalab.'], inizia: CON_IL_NUCLEO },
   { pagina: 'labirinti/apps/trova-la-strada/index.html', prefissi: ['labirinti.'], inizia: CON_IL_NUCLEO },
-  { pagina: 'circuiti/apps/01-breadboard-trainer/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI },
-  { pagina: 'circuiti/apps/02-breadboard-connector/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI }
+  { pagina: 'circuiti/apps/01-breadboard-trainer/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI, prova: PROVA_TRAINER },
+  { pagina: 'circuiti/apps/02-breadboard-connector/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI, prova: PROVA_CONNECTOR }
 ];
 /* File che Circuiti tiene in copia: una modifica nel nucleo non gli arriva da sola. */
 const COPIE_CIRCUITI = ['js/levels.js', 'js/messages.js', 'js/tiles-core.js', 'js/session.js', 'css/temi-suite.css'];
@@ -163,12 +170,13 @@ async function miniGiro(browser, cartellaMain) {
     const leggi = () => pagina.evaluate(() => ({
       id: LogicaLab.session.list().map(s => s.id),
       inCorso: !!LogicaLab.session.summary(),
+      prove: (LogicaLab.session.summary() || {}).total,
       chiavi: [...Object.keys(localStorage), ...Object.keys(sessionStorage)],
       dove: Object.keys(localStorage).filter(k => LogicaLab.session.list().some(s => localStorage.getItem(k).includes(s.id)))
     }));
     try {
       await pagina.goto(SITO + '/' + g.pagina, { waitUntil: 'load' });
-      for (const [nome, fai] of g.inizia) { passo = nome; await fai(pagina); }
+      for (const [nome, fai] of [...g.inizia, ...(g.prova || [])]) { passo = nome; await fai(pagina); }
       passo = 'leggere la sessione';
       const prima = await leggi();
       stato.nucleo = nucleoA;
@@ -177,6 +185,8 @@ async function miniGiro(browser, cartellaMain) {
       const dopo = await leggi();
       if (prima.id.length !== 1 || !prima.inCorso) stato.errori.push('la sessione non è partita');
       else if (dopo.id.join() !== prima.id.join() || !dopo.inCorso) stato.errori.push('dopo aver ricaricato la sessione non c\'è più');
+      else if (g.prova && prima.prove !== 1) stato.errori.push('la prova svolta non è contata nella sessione');
+      else if (g.prova && dopo.prove !== 1) stato.errori.push('dopo aver ricaricato la prova svolta non c\'è più');
       const estranee = [...new Set([...prima.chiavi, ...dopo.chiavi])].filter(k => !g.prefissi.some(x => k.startsWith(x)));
       if (estranee.length) stato.errori.push('salva fuori da «' + g.prefissi.join('» e «') + '»: ' + estranee.join(', '));
       if (!dopo.dove.length) stato.errori.push('la sessione non è salvata nel browser');
