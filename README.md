@@ -16,7 +16,7 @@ Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano. Fa
        node strumenti/prova.js
 
    Lancia i test delle tre suite e della dashboard, apre tutte le loro pagine con il nucleo del ramo, controlla che «Tutte le suite» ci sia solo
-   nelle tre home, fa un mini-giro in un'app di Logica Lab, in una di Labirinti e nelle app 01 e 02 di Circuiti (inizia una sessione, ricarica, controlla che
+   nelle tre home, fa un mini-giro in un'app di Logica Lab, in una di Labirinti e nelle app 01 e 02 di Circuiti (inizia una sessione, in Circuiti svolge una prova, ricarica, controlla che
    ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa) ed elenca le suite che usano i file cambiati.
    Serve Playwright. Dura circa due minuti. **Se l'esito non è «tutto a posto», o lo script non parte, non si unisce.**
 3. Una riga in [`REGISTRO.md`](REGISTRO.md). Dopo i controlli può cambiare solo quel file; se cambia altro, o se `main` va avanti, si rifanno.
