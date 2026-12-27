@@ -1,0 +1,9 @@
+# Registro delle modifiche del nucleo
+
+Una riga per ogni modifica, la più recente in alto. La procedura è nel [README](README.md#procedura-per-ogni-modifica).
+«Esito» è quello dei controlli prima dell'unione. Il repo è pubblico: niente dati riservati.
+
+| Data | Che cosa cambia | File | Suite da ricontrollare | Esito | Pull request |
+|---|---|---|---|---|---|
+| 2026-12-27 | Procedura minima, registro, script dei controlli, `CLAUDE.md` | `README.md`, `REGISTRO.md`, `CLAUDE.md`, `strumenti/prova.js` | nessuna: `v1/` non cambia | tutto a posto | [2](https://github.com/prof-pedrelli/nucleo/pull/2) |
+| 2026-12-27 | Punto di partenza del registro: commit `2a30b29` | | | | |
