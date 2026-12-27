@@ -42,6 +42,42 @@ Si torna indietro con il codice, non con i dati già salvati nei browser.
 ### Che cosa i controlli non vedono
 Difetti grafici, comportamenti sbagliati dentro le singole app, le app 01 e 02 di Circuiti (usano copie), PC di scuola, touchpad e tocco.
 
+## Sito di prova
+https://profped.github.io/ mostra una copia delle tre suite e della dashboard con il ramo del nucleo da provare. Serve a guardarlo e usarlo a mano,
+anche su PC di scuola, tablet e telefono, **prima** di unire. Non sostituisce `prova.js`, che resta obbligatorio.
+
+- Sta nel repo `profped/profped.github.io`, separato dalle suite vere: l'indirizzo è diverso, quindi le prove non toccano i dati salvati nelle suite vere.
+- Ogni pagina ha l'etichetta «PROVA» con ramo, data e ora, ed è esclusa dai motori di ricerca. Resta visibile a chi ha il link.
+- C'è una sola prova alla volta: la nuova sostituisce la precedente. Ogni pubblicazione aspetta l'ok di prof.
+- La copia è ferma al momento in cui è stata fatta. Le app 01 e 02 di Circuiti usano copie dei file: lì le modifiche del nucleo non si vedono.
+- I file del repo di prova non si modificano a mano: li scrive `strumenti/sito-di-prova.js`.
+
+### Preparare o aggiornare
+Servono, nella cartella accanto, le suite, `suite-dashboard` e un clone di `profped.github.io`. Il ramo del nucleo deve essere già su GitHub.
+Dalla cartella `nucleo`, un comando alla volta (al posto di `nome-del-ramo` il ramo da provare; per il nucleo pubblicato, `main`):
+
+    git -C ../profped.github.io pull
+    node strumenti/sito-di-prova.js prepara ../profped.github.io nome-del-ramo
+    node strumenti/sito-di-prova.js controlla ../profped.github.io
+
+Se l'esito è «Tutto a posto», e con l'ok di prof, si pubblica:
+
+    git -C ../profped.github.io add -A
+    git -C ../profped.github.io commit -m "Prova: nome-del-ramo"
+    git -C ../profped.github.io push origin main
+
+Dopo qualche minuto si aprono tutte le pagine pubblicate:
+
+    node strumenti/sito-di-prova.js controlla ../profped.github.io online
+
+«È una versione diversa» vuol dire che la pubblicazione non è ancora arrivata: si aspetta e si riprova. I browser tengono i file per circa 10 minuti:
+prima di guardare a mano si controllano data e ora sull'etichetta e, se sono vecchie, si ricarica.
+
+### Svuotare
+A prova finita. Resta una sola pagina, «Nessuna prova in corso»; poi si pubblica con gli stessi tre comandi `add`, `commit` e `push`.
+
+    node strumenti/sito-di-prova.js svuota ../profped.github.io
+
 ## Home
 `js/home.js` e `css/home.css`: una fila scorrevole di tasselli per ogni gruppo, file in ordine casuale per 2 ore.
 In `apps.js` il campo `breve` è il nome scritto sul tassello (se manca si usa `title`); `livello` ordina la fila.
