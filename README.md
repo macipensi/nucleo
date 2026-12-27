@@ -16,7 +16,7 @@ Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano. Fa
        node strumenti/prova.js
 
    Lancia i test delle tre suite e della dashboard, apre tutte le loro pagine con il nucleo del ramo, controlla che «Tutte le suite» ci sia solo
-   nelle tre home, fa un mini-giro (inizia una sessione, ricarica, controlla che
+   nelle tre home, fa un mini-giro in un'app di Logica Lab, in una di Labirinti e nelle app 01 e 02 di Circuiti (inizia una sessione, ricarica, controlla che
    ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa) ed elenca le suite che usano i file cambiati.
    Serve Playwright. Dura circa due minuti. **Se l'esito non è «tutto a posto», o lo script non parte, non si unisce.**
 3. Una riga in [`REGISTRO.md`](REGISTRO.md). Dopo i controlli può cambiare solo quel file; se cambia altro, o se `main` va avanti, si rifanno.
@@ -40,7 +40,8 @@ Se «Revert» segnala un conflitto con modifiche successive, si rimettono a mano
 Si torna indietro con il codice, non con i dati già salvati nei browser.
 
 ### Che cosa i controlli non vedono
-Difetti grafici, comportamenti sbagliati dentro le singole app, le app 01 e 02 di Circuiti (usano copie), PC di scuola, touchpad e tocco.
+Difetti grafici, comportamenti sbagliati dentro le singole app, l'effetto della modifica sulle app 01 e 02 di Circuiti
+(usano copie: il mini-giro controlla solo che le loro sessioni funzionino), PC di scuola, touchpad e tocco.
 
 ## Sito di prova
 https://profped.github.io/ mostra una copia delle tre suite e della dashboard con il ramo del nucleo da provare. Serve a guardarlo e usarlo a mano,
@@ -86,7 +87,7 @@ In `apps.js` il campo `breve` è il nome scritto sul tassello (se manca si usa `
 `home.js` aggiunge da solo il collegamento alla dashboard nella testata, prima del primo pulsante. Vale anche per le suite nuove, se la loro home
 ha un `<header>` con almeno un pulsante, caricato prima di `home.js`; altrimenti la home funziona, senza collegamento.
 Non compare nella dashboard (chiave `dashboard`) né nelle app, che non caricano `home.js`. L'indirizzo è scritto solo in `home.js`
-(e in `strumenti/prova.js`, che lo controlla). Una suite nuova va aggiunta a `SUITE` e `HOME` in `prova.js`.
+(e in `strumenti/prova.js`, che lo controlla). Una suite nuova va aggiunta a `SUITE`, `HOME` e `GIRI` in `prova.js`.
 
 ### Nomi brevi (`breve`)
 - Dicono che cosa si fa, in 2-3 parole; `title` si usa dove il nome compare senza la serie (Resoconto, sessioni).
