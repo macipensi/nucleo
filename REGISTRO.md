@@ -5,6 +5,7 @@ Una riga per ogni modifica, la più recente in alto. La procedura è nel [README
 
 | Data | Che cosa cambia | File | Suite da ricontrollare | Esito | Pull request |
 |---|---|---|---|---|---|
+| 2026-12-28 | A schermo la lezione si chiama «lezione», mai «attività»: pulsante «Concludi lezione», con `id="ll-concludi-lezione"` per trovarlo | `v1/js/header.js`, `v1/js/settings.js`, `v1/js/session-text.js`, `v1/js/certificate.js` | Logica Lab, Labirinti, dashboard | tutto a posto; in Logica Lab pulsante doppio finché non lo cerca dall'`id` | [9](https://github.com/prof-pedrelli/nucleo/pull/9) |
 | 2026-12-28 | Documenti: il Nucleo non scrive in `metaprogetto01`, segnala al MetaProgetto che cosa cambiare | `CLAUDE.md` | nessuna: `v1/` non cambia | tutto a posto | [8](https://github.com/prof-pedrelli/nucleo/pull/8) |
 | 2026-12-27 | `prova.js`: il mini-giro di Circuiti svolge anche una prova | `strumenti/prova.js`, `README.md` | nessuna: `v1/` non cambia | tutto a posto | [7](https://github.com/prof-pedrelli/nucleo/pull/7) |
 | 2026-12-27 | `prova.js`: mini-giro anche sulle app 01 e 02 di Circuiti | `strumenti/prova.js`, `README.md` | nessuna: `v1/` non cambia | tutto a posto | [6](https://github.com/prof-pedrelli/nucleo/pull/6) |
