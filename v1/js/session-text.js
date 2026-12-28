@@ -122,6 +122,10 @@ LogicaLab.sessionText = (function () {
       chiudi: 'Chiudi'
     },
 
+    /* «Il tuo Traguardo»: la spiegazione a sinistra (i numeri sono in levels.js, SOGLIE). */
+    traguardo: (quante, su) => 'Hai risolto senza aiuti almeno ' + quante + ' prove su ' + su + ' di fila, in questo grado di difficoltà.',
+    traguardoNome: 'Scrivi il tuo nome e scarica il Traguardo: lo porti via tu.',
+
     /* Il pulsante «Tutte le sessioni» apre questo elenco. */
     tutte: {
       titolo: 'Tutte le sessioni',
@@ -232,6 +236,10 @@ LogicaLab.sessionText = (function () {
       vedi: 'Vedi il resoconto',
       chiudi: 'Chiudi'
     },
+
+    /* «Il tuo Traguardo»: la spiegazione a sinistra (i numeri sono in levels.js, SOGLIE). */
+    traguardo: (quante, su) => 'Avete risolto senza aiuti almeno ' + quante + ' prove su ' + su + ' di fila, in questo grado di difficoltà.',
+    traguardoNome: 'Scrivete i vostri nomi e scaricate il Traguardo: lo portate via voi.',
 
     /* Il pulsante «Tutte le sessioni» apre questo elenco. */
     tutte: {
