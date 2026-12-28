@@ -49,8 +49,6 @@ const GIRI = [
   { pagina: 'circuiti/apps/01-breadboard-trainer/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI, prova: PROVA_TRAINER },
   { pagina: 'circuiti/apps/02-breadboard-connector/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI, prova: PROVA_CONNECTOR }
 ];
-/* File che Circuiti tiene in copia: una modifica nel nucleo non gli arriva da sola. */
-const COPIE_CIRCUITI = ['js/levels.js', 'js/messages.js', 'js/tiles-core.js', 'js/session.js', 'css/temi-suite.css'];
 const TIPI = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2'
@@ -204,8 +202,7 @@ function daRicontrollare(usatiDa) {
   if (!cambiati.length) return ['nessun file di v1/ o v2/ è cambiato'];
   return cambiati.map(f => {
     const chi = SUITE.filter(s => usatiDa[s].has(f));
-    const copia = COPIE_CIRCUITI.includes(f.replace(/^v\d+\//, '')) ? ' (Circuiti: copia da aggiornare)' : '';
-    return f + ': ' + (chi.join(', ') || 'nessuna pagina lo carica all\'apertura, da verificare a mano') + copia;
+    return f + ': ' + (chi.join(', ') || 'nessuna pagina lo carica all\'apertura, da verificare a mano');
   });
 }
 
