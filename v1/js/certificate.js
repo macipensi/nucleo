@@ -228,7 +228,7 @@ LogicaLab.certificate = (function () {
       const note = document.createElement('p');
       note.className = 'field__help';
       note.textContent = 'Sessione conclusa: il resoconto resta disponibile ' +
-        (s0.activity ? 'finché l\u2019attività non è conclusa.' : 'fino alle ' + S.clockText(s0.expiresAt) + '.');
+        (s0.activity ? 'finché la lezione non è conclusa.' : 'fino alle ' + S.clockText(s0.expiresAt) + '.');
       wrap.append(note);
     }
 
