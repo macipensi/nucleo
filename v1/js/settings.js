@@ -130,6 +130,7 @@ LogicaLab.settings = (function () {
   function applyGlobal() {
     const root = document.documentElement;
     root.style.setProperty('--font-scale', getGlobal('fontScale'));
+    root.dataset.testo = getGlobal('fontScale') === '1.5' ? 'enorme' : 'normale';      // lo usa il dialog con i passi (base.css), per fare posto
     root.dataset.reduceMotion = getGlobal('reduceMotion') ? 'true' : 'false';
     root.dataset.tema = getGlobal('contrasto') ? 'contrasto' : getTema();
     root.dataset.cornice = getGlobal('cornice') ? 'on' : 'off';
@@ -327,7 +328,7 @@ LogicaLab.settings = (function () {
     }
     select(firstTab, globalPane);
 
-    dlg = LogicaLab.ui.dialog('Impostazioni', wrap);
+    dlg = LogicaLab.ui.dialog('Impostazioni', wrap, { spiega: ['Ogni scelta vale subito.', 'Se cambi idea, in fondo trovi «Ripristina le impostazioni di base».'] });      // `dialog`, non `libro`: Logica Lab lo avvolge per aggiungere la sua lezione
   }
 
   uso();

@@ -99,6 +99,16 @@ Non compare nella dashboard (chiave `dashboard`) né nelle app, che non caricano
 Ogni app ha in `apps.js` la data di pubblicazione, `pubblicata: 'AAAA-MM-GG'` (il giorno in cui arriva su `main`).
 L'etichetta si vede per 30 giorni e sparisce da sola.
 
+## Dialog [finestra] «Libro aperto»
+Unico per tutte le suite: `LogicaLab.ui.dialog(titolo, contenuto, opzioni)`, in `js/ui.js`. A sinistra la spiegazione, a destra il lavoro.
+La misura non dipende dal contenuto, che se è lungo scorre dentro: 1220 × 760 px, meno sugli schermi piccoli, tutto schermo fino a 860 px di larghezza.
+- **`spiega`**: i testi a sinistra. Senza, a sinistra c'è solo il titolo.
+- **`pulsanti`**: in basso a destra, il principale per ultimo.
+- **`conferma: true` con `primo`**: domande brevi; il focus parte da `primo`, cioè «Annulla».
+- **`passi`** e **`imposta({…})`**: lavori in più passi, cambiando le parti senza riaprire il dialog.
+
+Tutte le opzioni sono descritte in `ui.js`. `wide` e `full` sono accettate, ma non cambiano più la misura.
+
 ## Colonna della sessione
 `js/tiles.js` crea `.tiles-col`, un riquadro unico con due zone. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
 («Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto». Zona 2, `.tiles-extra`: sotto una linea,
