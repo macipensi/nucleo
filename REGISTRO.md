@@ -5,6 +5,7 @@ Una riga per ogni modifica, la più recente in alto. La procedura è nel [README
 
 | Data | Che cosa cambia | File | Suite da ricontrollare | Esito | Pull request |
 |---|---|---|---|---|---|
+| 2026-12-28 | Documenti: il Nucleo non scrive in `metaprogetto01`, segnala al MetaProgetto che cosa cambiare | `CLAUDE.md` | nessuna: `v1/` non cambia | tutto a posto | [8](https://github.com/prof-pedrelli/nucleo/pull/8) |
 | 2026-12-27 | `prova.js`: il mini-giro di Circuiti svolge anche una prova | `strumenti/prova.js`, `README.md` | nessuna: `v1/` non cambia | tutto a posto | [7](https://github.com/prof-pedrelli/nucleo/pull/7) |
 | 2026-12-27 | `prova.js`: mini-giro anche sulle app 01 e 02 di Circuiti | `strumenti/prova.js`, `README.md` | nessuna: `v1/` non cambia | tutto a posto | [6](https://github.com/prof-pedrelli/nucleo/pull/6) |
 | 2026-12-27 | Sito di prova: script che prepara, controlla e svuota la copia; istruzioni nel README | `strumenti/sito-di-prova.js`, `README.md` | nessuna: `v1/` non cambia | tutto a posto | [5](https://github.com/prof-pedrelli/nucleo/pull/5) |
