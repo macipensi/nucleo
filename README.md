@@ -105,7 +105,8 @@ La misura non dipende dal contenuto, che se è lungo scorre dentro: 1220 × 760 
 - **`spiega`**: i testi a sinistra. Senza, a sinistra c'è solo il titolo.
 - **`pulsanti`**: in basso a destra, il principale per ultimo.
 - **`conferma: true` con `primo`**: domande brevi; il focus parte da `primo`, cioè «Annulla».
-- **`passi`** e **`imposta({…})`**: lavori in più passi, cambiando le parti senza riaprire il dialog.
+- **`passi`** e **`imposta({…})`**: lavori in più passi, cambiando le parti senza riaprire il dialog. Per un elenco da leggere `passi` è un `<ol>`:
+  il passo attuale ha `aria-current="step"` e il nome sta in un elemento dentro `<li>`, perché sul telefono si vedono solo i numeri.
 
 Tutte le opzioni sono descritte in `ui.js`. `wide` e `full` sono accettate, ma non cambiano più la misura.
 

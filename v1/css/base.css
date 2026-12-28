@@ -961,6 +961,15 @@ html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .
 .ll-libro--passi .ll-libro__spiega h3 { font-size: 2rem; }
 .ll-libro__passi { flex: none; margin: 0 2rem; padding: .75rem 0 1.25rem; border-top: 1px solid var(--pag-line); }
 .ll-libro__passi:empty { display: none; }
+/* `passi` può essere un elenco <ol> da leggere: il passo attuale ha aria-current="step"; il nome sta in un elemento dentro <li> */
+.ll-libro__passi > ol { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; counter-reset: passo; }
+.ll-libro__passi > ol > li { display: flex; align-items: center; gap: .65rem; min-height: 36px; counter-increment: passo; }
+.ll-libro__passi > ol > li::before {
+  content: counter(passo); flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem;
+  border: 2px solid currentColor; border-radius: 50%; font-size: .95rem; font-weight: 700;
+}
+.ll-libro__passi > ol > li[aria-current] { font-weight: 700; }
+.ll-libro__passi > ol > li[aria-current]::before { background: var(--pag-on); border-color: var(--pag-on); color: var(--pag); }
 
 /* la pagina destra: ✕, il lavoro, i pulsanti */
 .ll-libro__dx { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -981,7 +990,7 @@ html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .
 .ll-libro--breve .ll-libro__corpo { display: grid; align-content: safe center; font-size: 1.2rem; padding-bottom: 3.5rem; }
 .ll-libro--breve .tutte__voce { padding: 1.5rem; gap: .5rem; }
 .ll-libro--breve .tutte__chi { font-size: 1.4rem; }
-.ll-libro .tutte__voce .ses-note { font-size: 1rem; }
+.ll-libro .ses-note, .ll-libro .field__help, .ll-libro.sc-card .who .field__help { font-size: 1rem; }     /* fuori dai dialog restano più piccole */
 
 /* «Come si usa» */
 .ll-libro .rules-panel { font-size: 1.15rem; }
@@ -1018,6 +1027,9 @@ html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .
   .ll-libro__corpo, .ll-libro__piede { padding-inline: 1.25rem; }
   .cert-pagina { grid-template-columns: minmax(0, 1fr); }
   .ll-libro__passi { margin: 0 1.25rem; padding: .4rem 0; }
+  .ll-libro__passi > ol { grid-auto-flow: column; justify-content: space-between; }
+  .ll-libro__passi > ol > li { position: relative; min-height: 0; }
+  .ll-libro__passi > ol > li > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* resta il numero, come nei tab [schede] */
   .ll-libro.sc-card .sc-tabs { grid-auto-flow: column; justify-content: space-between; }
   .ll-libro.sc-card .sc-tab { min-width: 0; padding: .25rem; }
   .ll-libro.sc-card .sc-tab__label { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* resta il numero; il nome lo leggono i lettori di schermo */
@@ -1026,6 +1038,7 @@ html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .
 @media (max-width: 860px) and (min-height: 500px) {
   .ll-libro { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .ll-libro__sx { max-height: 40vh; }
+  .ll-libro:has(.ll-libro__passi > ol) .ll-libro__sx { max-height: 50vh; }
   .ll-libro__testo { padding-right: 4.5rem; }
   .ll-libro__titolo, .ll-libro__spiega h3, .ll-libro--passi .ll-libro__spiega h3 { font-size: 1.6rem; margin-bottom: .6rem; }
   .ll-libro__spiega p { font-size: 1rem; }
