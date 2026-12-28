@@ -1,7 +1,7 @@
 /* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
 /* Logica Lab – percorso a tessere: LOGICA PURA (nessuna pagina, nessun salvataggio).
    Dal riepilogo di una sessione ({ goal, path:[{solved,helped,level,fascia,app,appTitle}] }) calcola le tessere
-   e il loro stato. Fa parte del nucleo comune: `tools/sync-core.js` lo copia anche in circuiti. Il disegno sta in tiles.js. */
+   e il loro stato. Lo usano tutte le suite, Circuiti compresa. Il disegno sta in tiles.js. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.tilesCore = (function () {

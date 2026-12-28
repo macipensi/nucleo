@@ -1,8 +1,7 @@
 # Nucleo
 
 Le parti comuni delle suite di webapp (testata, sessioni, Resoconto, «Personalizza», «Come si usa», impostazioni, temi, caratteri).
-Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano. Fa eccezione Circuiti, che per ora tiene copie di alcuni file
-(vedi [Chi lo usa](#chi-lo-usa)).
+Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano (vedi [Chi lo usa](#chi-lo-usa)).
 
 ## Regole
 - Le parti comuni si cambiano **solo qui**, mai nelle suite.
@@ -30,7 +29,6 @@ Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano. Fa
 - **Formato dei salvataggi:** aggiungere campi va bene se il codice vecchio continua a leggere i dati. Un formato incompatibile va in `v2/` **e** con un nome
   nuovo dopo la `chiave` della suite (che resta uguale): altrimenti `v1/` e `v2/` leggerebbero gli stessi dati.
 - **Serve un adattamento in una suite:** prima si unisce qui una versione compatibile, poi la suite si adatta nel suo progetto.
-- **File che Circuiti tiene in copia** (`levels`, `messages`, `tiles-core`, `session`, `temi-suite.css`): nel registro si scrive «copia da aggiornare».
 
 ### Tornare alla versione precedente
 1. Su GitHub si apre la pull request unita e si preme **Revert**: GitHub ne prepara una nuova che annulla la modifica.
@@ -40,8 +38,7 @@ Se «Revert» segnala un conflitto con modifiche successive, si rimettono a mano
 Si torna indietro con il codice, non con i dati già salvati nei browser.
 
 ### Che cosa i controlli non vedono
-Difetti grafici, comportamenti sbagliati dentro le singole app, l'effetto della modifica sulle app 01 e 02 di Circuiti
-(usano copie: il mini-giro controlla solo che le loro sessioni funzionino), PC di scuola, touchpad e tocco.
+Difetti grafici, comportamenti sbagliati dentro le singole app, PC di scuola, touchpad e tocco.
 
 ## Sito di prova
 https://profped.github.io/ mostra una copia delle tre suite e della dashboard con il ramo del nucleo da provare. Serve a guardarlo e usarlo a mano,
@@ -50,7 +47,7 @@ anche su PC di scuola, tablet e telefono, **prima** di unire. Non sostituisce `p
 - Sta nel repo `profped/profped.github.io`, separato dalle suite vere: l'indirizzo è diverso, quindi le prove non toccano i dati salvati nelle suite vere.
 - Ogni pagina ha l'etichetta «PROVA» con ramo, data e ora, ed è esclusa dai motori di ricerca. Resta visibile a chi ha il link.
 - C'è una sola prova alla volta: la nuova sostituisce la precedente. Ogni pubblicazione aspetta l'ok di prof.
-- La copia è ferma al momento in cui è stata fatta. Le app 01 e 02 di Circuiti usano copie dei file: lì le modifiche del nucleo non si vedono.
+- La copia è ferma al momento in cui è stata fatta.
 - I file del repo di prova non si modificano a mano: li scrive `strumenti/sito-di-prova.js`.
 
 ### Preparare o aggiornare
@@ -122,8 +119,8 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 
 ## Chi lo usa
 - **Logica Lab e Labirinti:** caricano da qui tutte le parti comuni.
-- **Circuiti:** carica da qui solo la home (`home.js`, `home.css`), compreso «Tutte le suite». Le app 01 e 02 usano copie di `levels`, `messages`, `tiles-core` e `session`,
-  in `circuiti/shared/core/`; tutte le app usano una copia di `temi-suite.css`. L'originale è sempre qui.
+- **Circuiti:** carica da qui la home (`home.js`, `home.css`), compreso «Tutte le suite», e `temi-suite.css` in tutte le pagine; nelle app 01 e 02 anche
+  `levels.js`, `messages.js`, `tiles-core.js` e `session.js`. Testata, finestre e «Personalizza» sono ancora sue.
 - **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
 

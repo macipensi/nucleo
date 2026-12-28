@@ -17,7 +17,6 @@ Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (rep
 
 ## Da non fare
 - Rinominare lo spazio dei nomi `LogicaLab`, i nomi interni in vecchio stile (`base`…`maestro`, `schemi`, `certificate.js`) o le chiavi dei salvataggi: si romperebbero app o dati salvati.
-- Lanciare `logica-lab/tools/sync-core.js` senza `--check`: scrive in `circuiti`.
 - Aggiungere un passaggio di build: gli script sono classici, per scelta.
 
 ## Attenzione
