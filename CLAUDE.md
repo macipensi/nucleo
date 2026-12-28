@@ -12,7 +12,7 @@ Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (rep
 
 ## Confini
 - Il codice comune si scrive solo qui. I repo delle suite si leggono e se ne eseguono i test, ma non si modificano: se serve un adattamento, di' quale e proponi il testo della richiesta.
-- Le decisioni che riguardano più suite si prendono nel MetaProgetto (`metaprogetto01`, privato). Se non sono nei documenti, fermati e dillo. Lì si scrive solo con l'ok di prof.
+- Le decisioni che riguardano più suite si prendono nel MetaProgetto (`metaprogetto01`, privato). Se non sono nei documenti, fermati e dillo. Lì il Nucleo non scrive: segnala al MetaProgetto che cosa cambiare (decisione di prof, 28 dicembre 2026).
 - Non scrivere ad altri progetti se prof non lo chiede.
 
 ## Da non fare
@@ -28,4 +28,4 @@ Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (rep
 - `tiles-core.js`: con obiettivi oltre 40 prove le tessere più vecchie non vengono disegnate. Noto, da correggere solo su richiesta.
 
 ## A fine lavoro
-Proponi in poche righe che cosa annotare: la modifica in `REGISTRO.md`, decisioni e avanzamento in `metaprogetto01/claude/nucleo-comune-piano.md`.
+Proponi in poche righe che cosa annotare in `REGISTRO.md` e, a parte, il testo da segnalare al MetaProgetto: decisioni e avanzamento per `metaprogetto01/claude/nucleo-comune-piano.md`, che modifica solo lui.
