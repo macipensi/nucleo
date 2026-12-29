@@ -38,6 +38,13 @@ LogicaLab.sessionUI = (function () {
     });
     return row;
   }
+  /* Un pulsante che apre il resoconto di sessione, con il suo simbolo (ui.js). */
+  function btnResoconto(text, onClick) {
+    const b = btn('', 'btn btn--res', onClick);
+    if (LogicaLab.ui.simbolo) b.appendChild(LogicaLab.ui.simbolo('sessione'));
+    b.appendChild(el('span', '', text));
+    return b;
+  }
   function plural(n, uno, molti) { return n + ' ' + (n === 1 ? uno : molti); }
   function T(pair) { return LogicaLab.sessionText.t(!!pair); }
   /* Come si chiama una sessione nei testi: «Sessione Chiaro di Luna · Giulia e Marco» (il titolo automatico non vuole «Sessione») */
@@ -517,7 +524,7 @@ LogicaLab.sessionUI = (function () {
       fatto = true;
       const fin = S().summary(id);
       const ora = S().clockText(fin ? fin.expiresAt : Date.now() + 4 * 60 * 60 * 1000);
-      const vedi = btn(tx.vedi, 'btn', () => { dlg.close(); LogicaLab.certificate.open({ id: id }); });
+      const vedi = btnResoconto(tx.vedi, () => { dlg.close(); LogicaLab.certificate.open({ id: id }); });
       dlg.imposta({
         titolo: tx.fattoTitolo,
         spiega: inAttivita() ? tx.fattoLezione : tx.fatto(ora),
@@ -536,7 +543,7 @@ LogicaLab.sessionUI = (function () {
   /* ---------- Tutte le sessioni di questo dispositivo ----------
      Una sola finestra per la Home e per le app, aperta dal pulsante in testata.
      In ogni riquadro prima i nomi (uno studente o la coppia), poi titolo, prove, stato e obiettivo; «Passa a questa» / «Riprendi»,
-     «Resoconto» (anche per le sessioni concluse), «Cancella ora» e i Traguardi; in basso «Nuova sessione».
+     «Resoconto di sessione» (anche per le sessioni concluse), «Cancella ora» e i Traguardi; in basso «Nuova sessione».
      opts.home: siamo nella Home, quindi «Riprendi» / «Continua» aprono anche l'ultima app usata. */
   function appPath(id) {
     const a = (LogicaLab.apps || []).filter(x => x.id === id && x.status !== 'soon')[0];
@@ -561,7 +568,7 @@ LogicaLab.sessionUI = (function () {
     box.appendChild(el('p', 'ses-note', conti));
     let quando = '';
     if (!inAttivita()) {
-      if (x.status === 'conclusa') quando = 'Resoconto disponibile fino alle ' + S().clockText(x.expiresAt);
+      if (x.status === 'conclusa') quando = 'Resoconto di sessione disponibile fino alle ' + S().clockText(x.expiresAt);
       else if (x.status === 'in pausa') quando = (x.pausedAt ? tx.pausaDalle(S().clockText(x.pausedAt)) + ' · ' : '') + 'si cancella alle ' + S().clockText(x.expiresAt);
     } else if (x.status === 'in pausa' && x.pausedAt) quando = tx.pausaDalle(S().clockText(x.pausedAt));
     if (quando) box.appendChild(el('p', 'ses-note', quando.charAt(0).toUpperCase() + quando.slice(1)));
@@ -573,7 +580,7 @@ LogicaLab.sessionUI = (function () {
     const annulla = btn('Annulla', 'btn', () => dlg.close());
     const cancella = btn('Cancella', 'btn btn--primary', () => { dlg.close(); S().remove(x.id); dopo(); });
     const dlg = LogicaLab.ui.libro('Cancellare questa sessione?', riquadroSessione(x), {
-      spiega: 'Il resoconto non si potrà più avere.',
+      spiega: 'Il resoconto di sessione non si potrà più avere.',
       pulsanti: [annulla, cancella], primo: annulla, conferma: true
     });
   }
@@ -613,7 +620,9 @@ LogicaLab.sessionUI = (function () {
             else suono('ripresa');
           }));
         }
-        r.appendChild(btn('Resoconto', 'btn', () => LogicaLab.certificate.open({ id: x.id })));
+        const res = btnResoconto(T(false).tessera.resoconto, () => LogicaLab.certificate.open({ id: x.id }));
+        res.dataset.ritorno = 'resoconto-' + x.id;          // l'elenco si ridisegna se nel resoconto cambia il nome: così si ritrova (ui.js)
+        r.appendChild(res);
         if (!inAttivita()) r.appendChild(btn('Cancella ora', 'btn btn--ghost tutte__cancella', () => cancellaDialog(x, () => nuovaSessione.focus())));
         li.appendChild(r);
         list.appendChild(li);

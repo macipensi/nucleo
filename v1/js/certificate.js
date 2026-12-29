@@ -1,6 +1,6 @@
 /* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
-/* Logica Lab – resoconto di allenamento (nel codice «certificate») e Traguardi, visualizzabile ed esportabile in PNG o PDF.
-   Uso:  LogicaLab.certificate.open();                // attestato della sessione in corso
+/* Logica Lab – resoconto di sessione (nel codice «certificate») e Traguardi, visualizzabile ed esportabile in PNG o PDF.
+   Uso:  LogicaLab.certificate.open();                // resoconto della sessione in corso
          LogicaLab.certificate.open({ id });           // ... di una sessione qualsiasi (anche conclusa)
    Legge i dati da LogicaLab.session (shared/js/session.js).
    Il resoconto premia l'impegno (sfide esaminate), non la perfezione.
@@ -29,9 +29,9 @@ LogicaLab.certificate = (function () {
       out.push('con ' + sfide + (levels.length === 1 ? ', grado di difficoltà ' + levels[0]
         : ' (' + levels.map(k => k + ' ' + sum.single.levels[k]).join(', ') + ')'));
     } else {
-      out.push(verbo(pair, 'ha svolto', 'hanno svolto') + ' un allenamento di logica con ' + sum.apps.length + ' attività diverse');
+      out.push(verbo(pair, 'ha svolto', 'hanno svolto') + ' un allenamento di logica con ' + sum.apps.length + ' app diverse');
       sum.apps.slice(0, 3).forEach((a, i) => {
-        if (i === 2 && sum.apps.length > 3) out.push('e altre ' + (sum.apps.length - 2) + ' attività');
+        if (i === 2 && sum.apps.length > 3) out.push('e altre ' + (sum.apps.length - 2) + ' app');
         else out.push('«' + a.title + '»: ' + a.tried + (a.tried === 1 ? ' prova' : ' prove'));
       });
     }
@@ -61,29 +61,30 @@ LogicaLab.certificate = (function () {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
-    // cornice
-    ctx.strokeStyle = '#3b5bdb'; ctx.lineWidth = 14;
+    // cornice e simbolo nel colore del resoconto di sessione (ui.js)
+    const C = '#0b7285';
+    ctx.strokeStyle = C; ctx.lineWidth = 14;
     ctx.strokeRect(50, 50, W - 100, H - 100);
-    ctx.strokeStyle = '#c5d0ff'; ctx.lineWidth = 4;
+    ctx.strokeStyle = '#a9dbe3'; ctx.lineWidth = 4;
     ctx.strokeRect(80, 80, W - 160, H - 160);
+    const ui = LogicaLab.ui || {};
+    if (ui.disegnaSimbolo) ui.disegnaSimbolo(ctx, 'sessione', W / 2 - 75, 120, 150);
 
-    centered(ctx, '◆  ' + ((globalThis.LogicaLab || {}).suite || {}).nome.toUpperCase() + '  ◆', 250, 46, '700', '#3b5bdb', 1200);
-    centered(ctx, 'Resoconto di allenamento', 380, 100, '700', '#1f2430', 1400);
-    centered(ctx, 'con questo resoconto si ricorda che', 490, 44, '400', '#5a6275', 1200);
+    centered(ctx, '◆  ' + ((globalThis.LogicaLab || {}).suite || {}).nome.toUpperCase() + '  ◆', 335, 42, '700', '#3b5bdb', 1200);
+    centered(ctx, 'Resoconto di sessione', 440, 96, '700', C, 1400);
+    centered(ctx, 'con questo resoconto si ricorda che', 525, 42, '400', '#5a6275', 1200);
 
     const name = (data.name || '').trim() || '………………………………';
-    centered(ctx, name, 640, 110, '700', '#2c46b0', 1300);
+    centered(ctx, name, 660, 104, '700', '#1f2430', 1300);
     ctx.strokeStyle = '#d9dde8'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(400, 680); ctx.lineTo(W - 400, 680); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(400, 700); ctx.lineTo(W - 400, 700); ctx.stroke();
 
     const sum = data.summary;
     const title = sum && sum.title ? sum.title.trim() : '';
-    if (title) centered(ctx, '«' + title + '»', 735, 38, '400', '#5a6275', 1200);
-    const dy = title ? 30 : 0;
-    bodyLines(sum, data.pair !== undefined ? data.pair : !!(sum && sum.pair)).forEach((line, i) => centered(ctx, line, 780 + dy + i * 62, 46, '400', '#1f2430', 1350));
+    if (title) centered(ctx, '«' + title + '»', 760, 38, '400', '#5a6275', 1200);
+    bodyLines(sum, data.pair !== undefined ? data.pair : !!(sum && sum.pair)).forEach((line, i) => centered(ctx, line, 835 + i * 60, 44, '400', '#1f2430', 1350));
 
-    centered(ctx, '★  ★  ★', 1085, 50, '400', '#b26a00', 600);
-    centered(ctx, (sum ? 'Sessione del ' + dateText(sum.startedAt) : dateText(Date.now())), 1140, 36, '400', '#5a6275', 900);
+    centered(ctx, (sum ? 'Sessione del ' + dateText(sum.startedAt) : dateText(Date.now())), 1130, 36, '400', '#5a6275', 900);
   }
 
   /* Il foglio del Traguardo: stessa misura del resoconto, ma dorato. data = { name, pair, traguardo }. */
@@ -211,7 +212,7 @@ LogicaLab.certificate = (function () {
     const canvas = document.createElement('canvas');
     canvas.className = 'cert-preview';
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Anteprima del resoconto');
+    canvas.setAttribute('aria-label', 'Anteprima del resoconto di sessione');
 
     const bPng = document.createElement('button');
     bPng.type = 'button'; bPng.className = 'btn btn--primary'; bPng.textContent = 'Scarica PNG';
@@ -227,10 +228,14 @@ LogicaLab.certificate = (function () {
 
     function redraw() { info.summary = sum(); draw(canvas, info); }
     function scaricato() { if (id) S.markCertDownloaded(id); }
-    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'resoconto-' + ((globalThis.LogicaLab || {}).suite || {}).chiaveFile + '.png'), 'image/png'); scaricato(); });
-    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'resoconto-' + ((globalThis.LogicaLab || {}).suite || {}).chiaveFile + '.pdf'); scaricato(); });
+    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'resoconto-sessione-' + ((globalThis.LogicaLab || {}).suite || {}).chiaveFile + '.png'), 'image/png'); scaricato(); });
+    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'resoconto-sessione-' + ((globalThis.LogicaLab || {}).suite || {}).chiaveFile + '.pdf'); scaricato(); });
 
-    LogicaLab.ui.libro('Il tuo resoconto', wrap, { spiega: nota, pulsanti: [bPng, bPdf] });
+    const quale = s0 ? [LogicaLab.sessionText.titleLabel(s0), 'ore ' + S.clockText(s0.startedAt)].filter(Boolean).join(', ') + '.' : null;
+    LogicaLab.ui.libro('Resoconto di sessione', wrap, {
+      spiega: [LogicaLab.ui.simbolo ? LogicaLab.ui.simbolo('sessione', true) : null, quale ? quale.charAt(0).toUpperCase() + quale.slice(1) : null, 'Riassume solo questa sessione.', nota],
+      pulsanti: [bPng, bPdf], noBackdropClose: true
+    });
     redraw();
   }
 

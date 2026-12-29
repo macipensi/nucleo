@@ -447,6 +447,15 @@ details.rules-panel li + li { margin-top: 0; }
 .att-percorso { margin: 0; padding-left: 1.4rem; }
 .att-percorso li + li { margin-top: .6rem; }
 .cert-preview { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+/* Simboli dei due resoconti (ui.js, simbolo()): sessione = foglio, fondo vuoto; lezione = cartella, fondo pieno. Colori in themes.css */
+.ll-res {
+  flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 1.9rem; height: 1.9rem; vertical-align: middle;
+  border: 2px solid var(--res-sessione); border-radius: 22%; background: var(--res-sessione-fondo); color: var(--res-sessione);
+}
+.ll-res--lezione { background: var(--res-lezione); border-color: var(--res-lezione); color: var(--res-lezione-su); }
+.ll-res svg { width: 78%; height: 78%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ll-res--grande { width: 3.6rem; height: 3.6rem; border-width: 4px; }
+.btn--res { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding-block: .3rem; }
 .att-anteprima { display: block; width: auto; max-width: 100%; max-height: 38vh; margin-left: auto; margin-right: auto; }
 
 /* ---------- «Vai al contenuto» (per chi naviga da tastiera o con lettore di schermo) ---------- */
@@ -613,7 +622,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 /* Fuori dall'allenamento: il resoconto, in fondo e staccati dalla tessera */
 .tiles__real { display: flex; flex-direction: column; gap: .35rem; padding-top: .45rem; border-top: 1px solid var(--line); }
 .tiles__real[hidden], .tiles__rbtn[hidden] { display: none; }
-.tiles__rbtn { width: 100%; }
+.tiles__rbtn { width: 100%; padding-inline: .4rem; }
 .tiles__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; overflow-y: auto; }
 .tile { margin: 0; display: flex; flex-direction: column; align-items: stretch; gap: .15rem; }
 .tile__n { display: block; text-align: center; font-size: .72rem; line-height: 1.1; color: var(--text-soft); font-variant-numeric: tabular-nums; }
@@ -658,7 +667,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--tiles .tiles__body > .session-banner { grid-column: 1 / -1; }
   .play-layout--tiles .tiles__start { justify-self: start; width: auto; }
   .play-layout--tiles .tiles__real { flex-direction: row; flex-wrap: wrap; }
-  .play-layout--tiles .tiles__rbtn { width: auto; }
+  .play-layout--tiles .tiles__rbtn { width: auto; padding-inline: 1rem; }
 }
 /* Schermo largo (da 1200 px): tre fasce, le due laterali larghe uguali: la sessione a sinistra, lo schema al centro, le azioni a destra */
 @media (min-width: 1200px) {
@@ -666,7 +675,7 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--tiles > .rules-panel, .play-layout--tiles > .session-banner { grid-column: 2 / -2; }
   .play-layout--tiles > .tiles-col { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0; max-height: calc(100vh - 2rem); }
   .play-layout--tiles > .tiles-col { max-height: var(--col-alto, calc(100vh - 2rem)); }
-  /* La colonna sta nell'altezza disponibile: fascia, «Resoconto» e zona 2 restano fermi, scorre il corpo della sessione. */
+  /* La colonna sta nell'altezza disponibile: fascia, «Resoconto di sessione» e zona 2 restano fermi, scorre il corpo della sessione. */
   .play-layout--tiles > .tiles-col { overflow-y: auto; }
   .play-layout--tiles .tiles { flex: 1 1 auto; min-height: 12rem; }
   .play-layout--tiles .tiles > * { flex-shrink: 0; }
@@ -997,7 +1006,11 @@ html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .
 .ll-libro .rules-panel > ul, .ll-libro .rules-panel > ol { margin: 0; padding-left: 1.4rem; }
 .ll-libro .rules-panel li + li { margin-top: .8rem; }
 
-/* «Il tuo resoconto» e «Il tuo Traguardo»: l'anteprima e, accanto, il nome */
+/* Il simbolo grande di un resoconto, a sinistra: un filo lo stacca dal fondo colorato */
+.ll-libro__sx .ll-res { box-shadow: 0 0 0 2px var(--pag-on); }
+.ll-libro__spiega > .ll-res--grande { display: grid; margin: .25rem 0 .9rem .15rem; }
+
+/* «Resoconto di sessione» e «Il tuo Traguardo»: l'anteprima e, accanto, il nome */
 .cert-pagina { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); gap: 1.5rem; align-items: start; }
 
 /* «Il mio allenamento di oggi»: i tab [schede] in basso a sinistra, uno sotto l'altro */
@@ -1042,6 +1055,7 @@ html[data-rifaccio] #btn-new, html[data-rifaccio] .topbar, html[data-rifaccio] .
   .ll-libro__testo { padding-right: 4.5rem; }
   .ll-libro__titolo, .ll-libro__spiega h3, .ll-libro--passi .ll-libro__spiega h3 { font-size: 1.6rem; margin-bottom: .6rem; }
   .ll-libro__spiega p { font-size: 1rem; }
+  .ll-libro__spiega > .ll-res--grande { width: 2.6rem; height: 2.6rem; border-width: 3px; margin-bottom: .6rem; }
   .ll-libro__chiudi { position: absolute; top: 0; right: 0; }
   .ll-libro__corpo { padding-top: 1.25rem; }
   .ll-libro--breve .ll-libro__corpo { padding-bottom: 1.25rem; }

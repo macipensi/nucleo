@@ -37,13 +37,13 @@ LogicaLab.sessionText = (function () {
         { t: 'Decidi tu.', d: 'Scegli che cosa allenare e per quanto. Troverai dei suggerimenti, ma l\u2019ultima parola è tua.' },
         { t: 'Sbagliare fa parte dell\u2019allenamento.', d: 'Un errore ti mostra dove guardare. Non ci sono voti, punteggi o vite da perdere.' },
         { t: 'Il tempo non corre.', d: 'Prenditi quello che ti serve. Se ti blocchi puoi chiedere un aiuto: saperlo usare bene è parte dell\u2019allenamento.' },
-        { t: 'Alla fine c\u2019è il tuo Resoconto.', d: 'Dice che cosa hai fatto, senza voti. Lo porti via tu.' }
+        { t: 'Alla fine c\u2019è il tuo resoconto di sessione.', d: 'Dice che cosa hai fatto, senza voti. Lo porti via tu.' }
       ]
     },
 
     chi: {
       title: 'Chi si allena oggi?',
-      leads: ['Scrivi il tuo nome, così il Resoconto sarà tuo.', 'Se preferisci, puoi lasciare vuoto.'],
+      leads: ['Scrivi il tuo nome, così il resoconto di sessione sarà tuo.', 'Se preferisci, puoi lasciare vuoto.'],
       help: 'I nomi restano solo su questo computer e si cancellano da soli dopo circa quattro ore dall\u2019ultima attività.'
     },
 
@@ -104,21 +104,21 @@ LogicaLab.sessionText = (function () {
       pausa: 'Metti in pausa',
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
-      resoconto: 'Resoconto',
+      resoconto: 'Resoconto di sessione',
       tutte: n => n > 0 ? 'Tutte le sessioni (' + n + ')' : 'Tutte le sessioni'
     },
 
     /* «Concludi sessione»: una domanda breve; il resoconto non è obbligatorio e si può avere dopo. */
     concludi: {
       titolo: 'Concludere la sessione?',
-      domanda: ora => 'Hai finito per oggi? Concludendola, la sessione si chiude e non si può più riprendere. Il resoconto resta disponibile fino alle ' + ora + ', poi la sessione si cancella.',
+      domanda: ora => 'Hai finito per oggi? Concludendola, la sessione si chiude e non si può più riprendere. Il resoconto di sessione resta disponibile fino alle ' + ora + ', poi la sessione si cancella.',
       si: 'Concludi la sessione',
       no: 'Non ancora',
       domandaLezione: 'Hai finito questa sessione? Concludendola, si chiude e non si può più riprendere. La lezione continua.',
-      fattoLezione: 'Bel lavoro. Il resoconto resta disponibile finché la lezione non è conclusa.',
+      fattoLezione: 'Bel lavoro. Il resoconto di sessione resta disponibile finché la lezione non è conclusa.',
       fattoTitolo: 'Sessione conclusa.',
-      fatto: ora => 'Bel lavoro. Il resoconto resta disponibile fino alle ' + ora + '.',
-      vedi: 'Vedi il resoconto',
+      fatto: ora => 'Bel lavoro. Il resoconto di sessione resta disponibile fino alle ' + ora + '.',
+      vedi: 'Vedi il resoconto di sessione',
       chiudi: 'Chiudi'
     },
 
@@ -134,7 +134,7 @@ LogicaLab.sessionText = (function () {
       pausaDalle: ora => 'in pausa dalle ' + ora,
       nuova: 'Nuova sessione',
       notaLezione: 'Sono le sessioni di questa lezione: prima di lasciare il posto usa \u00abConcludi lezione\u00bb.',
-      nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.'
+      nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto di sessione e concludi la sessione prima di lasciare il posto.'
     }
   };
 
@@ -152,13 +152,13 @@ LogicaLab.sessionText = (function () {
         { t: 'Decidete voi.', d: 'Scegliete che cosa allenare e per quanto. Troverete dei suggerimenti, ma l\u2019ultima parola è vostra.' },
         { t: 'Sbagliare fa parte dell\u2019allenamento.', d: 'Un errore vi mostra dove guardare. Non ci sono voti, punteggi o vite da perdere.' },
         { t: 'Il tempo non corre.', d: 'Prendetevi quello che vi serve. Se vi bloccate potete chiedere un aiuto: saperlo usare bene è parte dell\u2019allenamento.' },
-        { t: 'Alla fine c\u2019è il vostro Resoconto.', d: 'Dice che cosa avete fatto, senza voti. Lo portate via voi.' }
+        { t: 'Alla fine c\u2019è il vostro resoconto di sessione.', d: 'Dice che cosa avete fatto, senza voti. Lo portate via voi.' }
       ]
     },
 
     chi: {
       title: 'Chi si allena oggi?',
-      leads: ['Scrivete i vostri nomi, così il Resoconto sarà vostro.', 'Se preferite, potete lasciare vuoto.'],
+      leads: ['Scrivete i vostri nomi, così il resoconto di sessione sarà vostro.', 'Se preferite, potete lasciare vuoto.'],
       help: uno.chi.help
     },
 
@@ -219,21 +219,21 @@ LogicaLab.sessionText = (function () {
       pausa: 'Metti in pausa',
       concludi: 'Concludi sessione',
       fuori: 'Fuori dall\u2019allenamento',
-      resoconto: 'Resoconto',
+      resoconto: 'Resoconto di sessione',
       tutte: n => n > 0 ? 'Tutte le sessioni (' + n + ')' : 'Tutte le sessioni'
     },
 
     /* «Concludi sessione»: una domanda breve; il resoconto non è obbligatorio e si può avere dopo. */
     concludi: {
       titolo: 'Concludere la sessione?',
-      domanda: ora => 'Avete finito per oggi? Concludendola, la sessione si chiude e non si può più riprendere. Il resoconto resta disponibile fino alle ' + ora + ', poi la sessione si cancella.',
+      domanda: ora => 'Avete finito per oggi? Concludendola, la sessione si chiude e non si può più riprendere. Il resoconto di sessione resta disponibile fino alle ' + ora + ', poi la sessione si cancella.',
       si: 'Concludi la sessione',
       no: 'Non ancora',
       domandaLezione: 'Avete finito questa sessione? Concludendola, si chiude e non si può più riprendere. La lezione continua.',
-      fattoLezione: 'Bel lavoro, a tutti e due. Il resoconto resta disponibile finché la lezione non è conclusa.',
+      fattoLezione: 'Bel lavoro, a tutti e due. Il resoconto di sessione resta disponibile finché la lezione non è conclusa.',
       fattoTitolo: 'Sessione conclusa.',
-      fatto: ora => 'Bel lavoro, a tutti e due. Il resoconto resta disponibile fino alle ' + ora + '.',
-      vedi: 'Vedi il resoconto',
+      fatto: ora => 'Bel lavoro, a tutti e due. Il resoconto di sessione resta disponibile fino alle ' + ora + '.',
+      vedi: 'Vedi il resoconto di sessione',
       chiudi: 'Chiudi'
     },
 
@@ -249,7 +249,7 @@ LogicaLab.sessionText = (function () {
       pausaDalle: ora => 'in pausa dalle ' + ora,
       nuova: 'Nuova sessione',
       notaLezione: 'Sono le sessioni di questa lezione: prima di lasciare il posto usate \u00abConcludi lezione\u00bb.',
-      nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto e concludi la sessione prima di lasciare il posto.'
+      nota: 'Le sessioni si cancellano da sole 4 ore dopo l\u2019ultima attività. Se più persone usano questo computer, scarica il resoconto di sessione e concludi la sessione prima di lasciare il posto.'
     }
   };
 

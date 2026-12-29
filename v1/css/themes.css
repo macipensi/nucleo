@@ -23,6 +23,7 @@
      --ok*  --hint*  --mark*            «giusto» / «attenzione, aiuto» / «segnalato»:
                                           X = colore forte (anche per testo), X-soft = sfondo,
                                           X-line = bordo, X-text = testo sopra X-soft
+     --res-sessione*, --res-lezione*    simboli dei due resoconti (ui.js, simbolo()): colore, fondo del foglio, tratto sulla cartella
      --focus                            anello di focus da tastiera
      --r0 … --r7, --cell-line           colori delle 8 regioni degli schemi e linea sottile tra le celle
                                           (le regioni si riconoscono anche da bordi spessi e lettera)
@@ -84,6 +85,7 @@
 
 /* Colori con un significato: non dipendono dal tema, hanno solo una versione per i fondi chiari e una per il fondo scuro. */
 :root[data-tema="chiaro"], :root[data-tema="caldo"] {
+  --res-sessione: #0b7285;  --res-sessione-fondo: #ffffff;  --res-lezione: #6b3fa0;  --res-lezione-su: #ffffff;
   --ok: #267a38;    --ok-soft: #e3f6e8;    --ok-line: #b7e4c2;    --ok-text: #1e5e2b;
   --hint: #9a5b00;  --hint-soft: #fff3dc;  --hint-line: #f3d9a4;  --hint-text: #7a4800;
   --mark: #c2255c;  --mark-soft: #ffe3ee;  --mark-line: #f0a9c4;  --mark-text: #8a1c45;
@@ -102,6 +104,7 @@
   color-scheme: light;
 }
 :root[data-tema="scuro"] {
+  --res-sessione: #3bc9db;  --res-sessione-fondo: #14181f;  --res-lezione: #b197fc;  --res-lezione-su: #10141f;
   --ok: #6fd48a;    --ok-soft: #15351f;    --ok-line: #2b6a3a;    --ok-text: #a6ecb8;
   --hint: #f0b04a;  --hint-soft: #3a2b0e;  --hint-line: #7a5a1c;  --hint-text: #ffd491;
   --mark: #f08ab0;  --mark-soft: #3d1a2a;  --mark-line: #8a3b5c;  --mark-text: #ffc0d6;
@@ -133,6 +136,7 @@
   --hint: #ffc266;  --hint-soft: #2e1d00;  --hint-line: #ffc266;  --hint-text: #ffd699;
   --mark: #ff9ec8;  --mark-soft: #330016;  --mark-line: #ff9ec8;  --mark-text: #ffc2dc;
   --focus: #ffe14d;
+  --res-sessione: #7fe7f5;  --res-sessione-fondo: #000000;  --res-lezione: #d4b5ff;  --res-lezione-su: #000000;
   --accento: #ffe14d;  --su-accento: #000000;
   --shadow: none;
   --overlay: rgba(0, 0, 0, .8);

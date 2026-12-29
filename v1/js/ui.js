@@ -1,11 +1,65 @@
 /* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
 /* Logica Lab – piccoli componenti di interfaccia condivisi.
-   Per ora: il dialog [finestra] «Libro aperto», unico per tutte le suite. A sinistra la spiegazione, a destra il lavoro,
+   I simboli dei due resoconti e il dialog [finestra] «Libro aperto», unico per tutte le suite. A sinistra la spiegazione, a destra il lavoro,
    in basso a destra i pulsanti. La misura è sempre la stessa (base.css, .ll-libro): se il contenuto è lungo, scorre dentro. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.ui = (function () {
   let conto = 0;
+
+  /* ---------- I simboli dei due resoconti ----------
+     'sessione': un foglio, fondo vuoto e bordo verde acqua. 'lezione': una cartella con i fogli, fondo viola pieno.
+     Si distinguono anche senza colore, dalla forma e dal fondo. Accanto ci va sempre il nome: il simbolo da solo non lo dice.
+     I colori delle pagine sono in themes.css (--res-*); quelli delle immagini sono fissi, perché il fondo è sempre bianco. */
+  const RESOCONTI = {
+    sessione: { colore: '#0b7285', filetto: '#a9dbe3', pieno: false, tratti: ['M6 3h8l4 4v14H6z', 'M14 3v4h4', 'M9 12h6', 'M9 16h6'] },
+    lezione: { colore: '#6b3fa0', filetto: '#d3c1ea', pieno: true, tratti: ['M3 10h18v11H3z', 'M5 10V6.5h11V10', 'M8 6.5V3h11v7', 'M8 15.5h8'] }
+  };
+
+  /* Nella pagina: simbolo('sessione') per un pulsante o una riga, simbolo('sessione', true) grande. Restituisce uno <span>. */
+  function simbolo(tipo, grande) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const n = pezzo('span', 'll-res ll-res--' + tipo + (grande ? ' ll-res--grande' : ''));
+    n.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '24');
+    svg.setAttribute('height', '24');
+    RESOCONTI[tipo].tratti.forEach(function (d) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    });
+    n.appendChild(svg);
+    return n;
+  }
+
+  /* In un'immagine: lo disegna sul <canvas>, con l'angolo in alto a sinistra in x, y. */
+  function disegnaSimbolo(ctx, tipo, x, y, lato) {
+    const r = RESOCONTI[tipo];
+    ctx.save();
+    ctx.fillStyle = r.pieno ? r.colore : '#ffffff';
+    ctx.strokeStyle = r.colore;
+    ctx.lineWidth = lato / 14;
+    ctx.lineJoin = 'round';
+    const a = lato * .2;                                   // angoli arrotondati (arcTo: anche sui browser senza roundRect)
+    ctx.beginPath();
+    ctx.moveTo(x + a, y);
+    ctx.arcTo(x + lato, y, x + lato, y + lato, a);
+    ctx.arcTo(x + lato, y + lato, x, y + lato, a);
+    ctx.arcTo(x, y + lato, x, y, a);
+    ctx.arcTo(x, y, x + lato, y, a);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.translate(x + lato * .12, y + lato * .12);
+    ctx.scale(lato * .76 / 24, lato * .76 / 24);
+    ctx.strokeStyle = r.pieno ? '#ffffff' : r.colore;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    r.tratti.forEach(d => ctx.stroke(new Path2D(d)));
+    ctx.restore();
+  }
 
   /* Una spiegazione può essere un testo (diventa un paragrafo), un nodo DOM o un elenco di testi e nodi. */
   function nodi(x) {
@@ -38,6 +92,15 @@ LogicaLab.ui = (function () {
     segui();
   }
 
+  /* Il browser riporta da solo il focus sul pulsante di partenza, ma non se è stato ridisegnato: qui si cerca quello nuovo. */
+  function ritorna(partenza) {
+    if (!partenza || partenza.isConnected || (document.activeElement && document.activeElement !== document.body)) return;
+    const chiave = partenza.dataset.ritorno;
+    const nuovo = chiave ? Array.from(document.querySelectorAll('[data-ritorno]')).filter(n => n.dataset.ritorno === chiave)[0]
+      : (partenza.id ? document.getElementById(partenza.id) : null);
+    if (nuovo) nuovo.focus({ preventScroll: true });
+  }
+
   /* Apre il dialog con un titolo e un contenuto (un nodo DOM). Si chiude con ✕, con Esc o cliccando fuori. Restituisce l'elemento <dialog>.
      options:
        spiega           la spiegazione, a sinistra sotto il titolo (testo, nodo o elenco); senza, a sinistra c'è solo il titolo
@@ -49,6 +112,8 @@ LogicaLab.ui = (function () {
        resta            true: si crea chiuso e resta nella pagina; lo apre chi lo ha creato, con showModal()
        noBackdropClose  true: il clic fuori non chiude (per i dialog in cui si scrive)
        onClose          funzione chiamata alla chiusura
+     Si può aprire sopra un altro dialog: alla chiusura si torna a quello sotto, sul pulsante da cui si era partiti. Se nel frattempo
+     quello sotto può essere ridisegnato, il pulsante deve avere un `id` o un `data-ritorno` che resta uguale: così si ritrova il nuovo.
      Il dialog restituito ha imposta({ titolo, spiega, passi, corpo, pulsanti }): cambia solo le parti indicate, senza riaprirlo.
      `wide` e `full`, di prima, non cambiano più la misura: sono accettati per le chiamate già scritte nelle suite. */
   function libro(title, bodyNode, options) {
@@ -95,7 +160,8 @@ LogicaLab.ui = (function () {
     scorrevole(corpo, 'Contenuto');
 
     d.addEventListener('click', e => { if (e.target === d && !opts.noBackdropClose) d.close(); });   // clic sullo sfondo
-    d.addEventListener('close', () => { if (!opts.resta) d.remove(); if (opts.onClose) opts.onClose(); });
+    const partenza = document.activeElement;
+    d.addEventListener('close', () => { if (!opts.resta) d.remove(); ritorna(partenza); if (opts.onClose) opts.onClose(); });
 
     document.body.appendChild(d);
     if (!opts.resta) d.showModal();
@@ -104,5 +170,5 @@ LogicaLab.ui = (function () {
   }
 
   /* `dialog` è il nome che usano le suite; `libro` è lo stesso. */
-  return { dialog: libro, libro };
+  return { dialog: libro, libro, simbolo, disegnaSimbolo, RESOCONTI };
 })();
