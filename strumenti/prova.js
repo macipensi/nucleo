@@ -31,6 +31,9 @@ const CON_IL_NUCLEO = [
   ['premere «Comincio»', p => p.click('#sc-ok')]
 ];
 const CON_CIRCUITI = [                                         // finestre proprie, più semplici
+  /* Con la testata del nucleo si apre da sola la prima volta, prima della fine del caricamento; con quella di Circuiti no.
+     Si chiude solo questa: se si apre un altro dialog, il giro deve fermarsi. */
+  ['chiudere «Come si usa», se è aperto', async p => { if (await p.locator('#rules-dialog[open]').count()) await p.keyboard.press('Escape'); }],
   ['premere «Inizia una sessione»', p => p.click('#session-panel button:has-text("Inizia una sessione")')],
   ['scegliere l\'allenamento libero', p => p.check('input[name="sd-goal"][value="libera"]')],
   ['premere «Inizia»', p => p.click('[data-suite-modal] button[type="submit"]')]
