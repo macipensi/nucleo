@@ -120,11 +120,33 @@ Tutte le opzioni sono descritte in `ui.js`. `wide` e `full` sono accettate, ma n
 ## I due resoconti
 - **Resoconto di sessione:** riassume una sola sessione. Sta qui, in `js/certificate.js`: `LogicaLab.certificate.open({ id })`, anche sopra un altro dialog.
   Simbolo: un foglio, fondo vuoto, bordo verde acqua.
-- **Resoconto di lezione:** riassume tutte le sessioni di una lezione. Per ora lo fa Logica Lab. Simbolo: una cartella con i fogli, fondo viola pieno.
+- **Resoconto di lezione:** riassume tutte le sessioni di una lezione, di tutte le suite (`js/activity-report.js`). Simbolo: una cartella con i fogli, fondo viola pieno.
 
 I simboli sono in `js/ui.js`: `LogicaLab.ui.simbolo('sessione')` o `simbolo('lezione')` nelle pagine, con `true` come secondo valore per averlo grande;
 `LogicaLab.ui.disegnaSimbolo(ctx, 'lezione', x, y, lato)` nelle immagini, con i colori in `LogicaLab.ui.RESOCONTI`. Un pulsante con il simbolo ha le classi
 `btn btn--res`. Accanto al simbolo si scrive sempre il nome. I colori dei quattro temi sono in `css/themes.css` (`--res-sessione`, `--res-lezione`).
+
+## Lezione comune
+Una sola lezione per tutte le suite che la usano: una chiave, un avatar, una chiusura, un resoconto. **Nessuna suite la carica ancora:** finché Logica Lab non passa,
+usa i suoi file, e una correzione alla lezione va fatta in tutti e due i posti.
+
+- **File**, in `v1/js/`: `suite-elenco.js` (sigle), `lesson-key.js` (chiave), `activity.js` (apertura, rientro, scadenza, cancellazione), `lesson-key-ui.js`,
+  `default-lesson.js` e `default-lesson-ui.js` (durata e zona «Lezione»), `avatar.js`, `activity-code.js` (`LLR1`), `activity-report.js` («Concludi la lezione»),
+  `misure.js` e `consegna.js` (dati delle prove, `LLD2`). In più `v1/css/avatar.css` e `concludi.css`, `v1/avatar/` e `v1/vendor/qrcode.js`. Formati: `docs/`.
+- **Archivio comune:** `palestra.lezione.v1` (chiave, orari, avatar), `palestra.suite.v1` (le suite che usano la lezione, con i nomi delle loro app),
+  `palestra.misure.v1` e `palestra.misure.viste.v1` (dati delle prove). Sessioni, partite, progressi, tema e impostazioni restano sotto la `chiave` di ogni suite.
+- **«Concludi e cancella»** vale per tutte le suite dell'elenco e toglie anche le partite iniziate prima della chiave. Le suite che non sono nell'elenco non si toccano.
+- **Un'app nuova** ha una riga in `suite-elenco.js` prima di essere pubblicata.
+
+### Come la usa una suite
+1. In `shared/js/suite.js`: `lezioneComune: true`.
+2. Nelle pagine delle app e nella home, in quest'ordine (tra parentesi ciò che c'è già):
+   - in `<head>`: (`suite.js`), `misure.js`, (`settings.js`), `avatar.css`, `concludi.css`;
+   - in fondo: (`apps.js`, `ui.js`, `personalizza.js`), `suite-elenco.js`, `lesson-key.js`, `activity.js`, `lesson-key-ui.js`, (`progress.js`, …, `session-ui.js`),
+     `vendor/qrcode.js`, `activity-code.js`, `consegna.js`, `activity-report.js`, (`header.js`), `default-lesson.js`, `default-lesson-ui.js`, `avatar.js`, (il resto).
+3. Per i dati delle prove le app chiamano `LogicaLab.misure` (l'elenco è in testa a `misure.js`). Se gli schemi hanno un codice proprio, lo si passa in `puzzle.codice`.
+
+La prima volta che si apre in un browser dopo il passaggio, una suite cancella le proprie sessioni, partite e lezioni di prima; le impostazioni restano.
 
 ## Colonna della sessione
 `js/tiles.js` crea `.tiles-col`, un riquadro unico con due zone. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
@@ -143,5 +165,5 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 - **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
 
-I test degli strumenti stanno in `strumenti/`; quelli delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
+I test degli strumenti stanno in `strumenti/`, quelli della lezione comune in `test/`; gli altri test delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
 che li esegue con questo repo clonato nella cartella accanto.

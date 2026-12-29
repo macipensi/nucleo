@@ -21,9 +21,10 @@ Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (rep
 
 ## Attenzione
 - `suite.js` va caricato prima di `session.js`: senza `chiave`, `session.js` usa quella di Logica Lab.
-- Logica Lab aggancia lezione e avatar alla scheda della sessione (`shared/js/avatar.js`, `default-lesson-ui.js`) e conta le aperture di «Come si usa» da `.ll-rules-btn` (`layout.js`): se cambi struttura, id o classi, vanno ricontrollati.
+- Lezione comune (README, «Lezione comune»): finché Logica Lab usa i suoi file, una correzione va fatta in tutti e due i posti; qui solo nel nucleo, per Logica Lab si propone la richiesta.
+- La lezione (`avatar.js` e `default-lesson-ui.js`, in Logica Lab e qui) si aggancia alla scheda della sessione, e `misure.js` conta le aperture di «Come si usa» da `.ll-rules-btn` (`layout.js`): se cambi struttura, id o classi, vanno ricontrollati.
 - Le pagine aperte in locale caricano il nucleo pubblicato: per provare le modifiche serve `strumenti/prova.js`.
-- 10 file di `v1/js/` non hanno test: `actions-zone`, `certificate`, `grade-info`, `header`, `layout`, `level-hints`, `personalizza`, `session-ui`, `tiles`, `ui`. Se li cambi, prova a mano ciò che hai toccato.
+- 12 file di `v1/js/` non hanno test: `actions-zone`, `avatar`, `certificate`, `default-lesson-ui`, `grade-info`, `header`, `layout`, `level-hints`, `personalizza`, `session-ui`, `tiles`, `ui`. Se li cambi, prova a mano ciò che hai toccato.
 - `tiles-core.js`: con obiettivi oltre 40 prove le tessere più vecchie non vengono disegnate. Noto, da correggere solo su richiesta.
 
 ## A fine lavoro

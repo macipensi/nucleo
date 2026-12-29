@@ -276,8 +276,15 @@ async function giroTraSuite(browser) {
       lezione: LogicaLab.activity ? LogicaLab.activity.currentId() : null,
       sessioni: LogicaLab.session.list().map(s => s.activity)
     }));
-    const salvato = g => pagina.evaluate(pre => Object.keys(localStorage).filter(k => pre.some(x => k.startsWith(x)) && /\.(sessions\.v|game\.|progress\.)/.test(k) &&
-      !/^{("sessions":\[\],"last":null)?}$/.test(localStorage.getItem(k))), g.prefissi);
+    /* Dopo la chiusura le app creano una partita nuova: per riconoscere i dati di prima li si segna. */
+    const DATI = /\.(sessions|game|progress)\.v\d+(:\w+)?$/;
+    const segna = () => pagina.evaluate(re => Object.keys(localStorage).filter(k => new RegExp(re).test(k)).forEach(k => {
+      localStorage.setItem(k, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(k)), { diPrima: true })));
+    }), DATI.source);
+    const salvato = g => pagina.evaluate(([pre, re]) => Object.keys(localStorage).filter(k => pre.some(x => k.startsWith(x)) && new RegExp(re).test(k)).filter(k => {
+      const v = JSON.parse(localStorage.getItem(k));
+      return v.sessions ? v.sessions.length : v.diPrima;
+    }), [g.prefissi, DATI.source]);
     try {
       const [regole, ...inizia] = CON_IL_NUCLEO;
       await vai(A);
@@ -293,6 +300,7 @@ async function giroTraSuite(browser) {
       if (!insieme && b.lezione === a.lezione) stato.errori.push('in ' + nome(B) + ' c\'è la lezione di ' + nome(A) + ', ma le due suite non la condividono');
       const chi = insieme && chiudi === B ? B : A;
       await vai(chi);
+      await segna();
       await fai(chi, CONCLUDI);
       passo = 'leggere che cosa resta';
       /* Noto: senza la lezione comune resta la partita iniziata prima della chiave (sotto il nome senza lezione). */
@@ -315,10 +323,12 @@ function daRicontrollare(usatiDa) {
   const nuovi = git(NUCLEO, 'ls-files', '--others', '--exclude-standard', '--', 'v1', 'v2');
   const cambiati = (git(NUCLEO, 'diff', '--name-only', 'origin/main', '--', 'v1', 'v2') + '\n' + nuovi).split('\n').filter(Boolean);
   if (!cambiati.length) return ['nessun file di v1/ o v2/ è cambiato'];
-  return cambiati.map(f => {
-    const chi = SUITE.filter(s => usatiDa[s].has(f));
-    return f + ': ' + (chi.join(', ') || 'nessuna pagina lo carica all\'apertura, da verificare a mano');
-  });
+  const chi = f => SUITE.filter(s => usatiDa[s].has(f)).join(', ');
+  const mai = cambiati.filter(f => !chi(f)), cartelle = [...new Set(mai.map(f => path.posix.dirname(f)))];
+  return cambiati.filter(chi).map(f => f + ': ' + chi(f)).concat(cartelle.map(c => {
+    const nomi = mai.filter(f => path.posix.dirname(f) === c).map(f => path.posix.basename(f));
+    return c + '/ ' + (nomi.length > 12 ? '(' + nomi.length + ' file)' : nomi.join(', ')) + ': nessuna pagina li carica all\'apertura, da verificare a mano';
+  }));
 }
 
 /* ---------- Tutto insieme ---------- */
