@@ -154,6 +154,17 @@ La prima volta che si apre in un browser dopo il passaggio, una suite cancella l
 vuota e nascosta, ogni suite può riempirla da un proprio file. Il riempimento va fatto dopo che `tiles.js` ha creato la colonna
 (per esempio con `setTimeout` dentro `DOMContentLoaded`). Sul telefono «Mostra dettagli» mette la classe `tiles--aperta` su `.tiles`.
 
+## Pausa tra due schemi
+`LogicaLab.pausa(mostra)`, in `js/layout.js`: lo spazio dello schema resta vuoto per 1 secondo, poi parte `mostra()`, che disegna lo schema nuovo.
+La durata è scritta solo lì. Serve `#board-wrap`: senza, `mostra()` parte subito.
+
+- **Si chiama** quando si passa a uno schema nuovo: «Cambia schema», cambio di grado, numero dello schema. **Non** con «Ricomincia», all'apertura della pagina
+  o quando si riprende una partita.
+- **Dentro `mostra()`** va tutto ciò che riguarda lo schema nuovo, compresi `misure.lascia()` e `misure.prova()` e l'eventuale effetto di apertura.
+- **Prima di chiamarla** si ferma ciò che è in corso sullo schema di prima (un'esecuzione, un'animazione), che altrimenti continua durante la pausa.
+- Sono fermi `.game-col` e `.side-panel`, tranne `.ses-details`, e i tasti ascoltati da tutta la pagina. Una seconda chiamata non fa nulla.
+- Codice, stato (`#status`) e messaggi non si vedono. Altri elementi che riguardano lo schema di prima si nascondono con `data-pausa="nascondi"`.
+
 ## Identità di una suite
 Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`, `chiaveFile`, `logo`, `esempio`), caricato prima di `settings.js`.
 `chiave` separa i salvataggi delle suite e non va cambiata.

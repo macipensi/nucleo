@@ -7,7 +7,84 @@
       (btn--primary), così si capisce qual è il passo successivo. Decide sempre l'utente: nessun passaggio automatico.
    3. Sugli schermi stretti, quando compare un messaggio nel riquadro #feedback (dopo «N errori»,
       un aiuto, ecc.) la pagina scorre quanto basta per mostrarlo, così non va cercato in fondo.
-      Parte solo dopo la prima azione dell'utente, per non scorrere quando si riapre una partita salvata. */
+      Parte solo dopo la prima azione dell'utente, per non scorrere quando si riapre una partita salvata.
+   4. LogicaLab.pausa(mostra): 1 secondo di spazio vuoto tra uno schema e il successivo. */
+window.LogicaLab = window.LogicaLab || {};
+
+/* La pausa tra due schemi, uguale in tutte le suite. L'app la chiama quando si passa a uno schema nuovo («Cambia schema», grado,
+   numero dello schema), non con «Ricomincia», all'apertura della pagina o quando riprende una partita:
+       LogicaLab.pausa(function () { nuovoSchema(); });
+   Al posto dello schema (#board-wrap) resta un riquadro vuoto della stessa misura; poi parte mostra(), che disegna lo schema nuovo.
+   - Codice, stato e messaggio di prima non si vedono (base.css, html[data-pausa]); il loro posto resta. Un'app può nascondere altro
+     che riguarda lo schema di prima con l'attributo data-pausa="nascondi".
+   - Schema, comandi e grado sono fermi. `inert` va sui riquadri che li contengono, perché le app tolgono da sole il proprio `inert`
+     da #board-wrap e .btn-row (effetto di apertura). Si fermano anche i tasti ascoltati da tutta la pagina, non nei dialog.
+   - Una seconda chiamata durante la pausa non fa nulla. Senza #board-wrap mostra() parte subito.
+   - Vale anche con «Meno movimento»: non è un'animazione.
+   LogicaLab.pausa.inCorso() dice se c'è una pausa (lo usa misure.js: la pausa non si conta).
+   Test: node test/pausa.test.js */
+LogicaLab.pausa = (function () {
+  const DURATA_MS = 1000;
+  const FERMI = '.game-col, .side-panel > :not(.ses-details)';
+  let inCorso = false;
+
+  /* Grande quanto lo schema: il più grande tra gli elementi di #board-wrap. */
+  function riquadro(wrap) {
+    const a = wrap.getBoundingClientRect();
+    let b = null;
+    Array.from(wrap.children).forEach(function (el) {
+      const r = el.getBoundingClientRect();
+      if (!b || r.width * r.height > b.width * b.height) b = r;
+    });
+    const v = document.createElement('div');
+    v.className = 'pausa-vuoto';
+    v.setAttribute('aria-hidden', 'true');
+    if (b) {
+      v.style.left = (b.left - a.left) + 'px';
+      v.style.top = (b.top - a.top) + 'px';
+      v.style.width = b.width + 'px';
+      v.style.height = b.height + 'px';
+    }
+    return v;
+  }
+
+  function pausa(mostra) {
+    if (inCorso) return;
+    const wrap = document.getElementById('board-wrap');
+    if (!wrap) { mostra(); return; }
+    const premuto = document.activeElement;
+    const vuoto = riquadro(wrap);
+    const fermi = Array.from(document.querySelectorAll(FERMI)).filter(function (el) { return !el.inert; });
+    inCorso = true;
+    wrap.appendChild(vuoto);
+    document.documentElement.setAttribute('data-pausa', '');
+    fermi.forEach(function (el) { el.inert = true; });
+
+    setTimeout(function () {
+      /* Prima si libera tutto, poi si disegna: così un errore di mostra() non lascia la pagina ferma
+         e l'`inert` che l'app mette per il suo effetto di apertura resta. */
+      inCorso = false;
+      fermi.forEach(function (el) { el.inert = false; });
+      document.documentElement.removeAttribute('data-pausa');
+      vuoto.remove();
+      try { mostra(); } finally {
+        /* Il pulsante premuto ha perso il focus con `inert`: lo riprende, se nel frattempo non è passato altrove. */
+        const ora = document.activeElement;
+        if (premuto && premuto !== document.body && (!ora || ora === document.body) && !document.querySelector('dialog[open]')) {
+          premuto.focus({ preventScroll: true });
+        }
+      }
+    }, DURATA_MS);
+  }
+  pausa.inCorso = function () { return inCorso; };
+
+  window.addEventListener('keydown', function (e) {
+    if (inCorso && !(e.target && e.target.closest && e.target.closest('dialog'))) e.stopImmediatePropagation();
+  }, true);
+
+  return pausa;
+})();
+
 (function () {
   const STRETTO = '(max-width: 860px)';
   const appId = document.body.dataset.app || 'app';
