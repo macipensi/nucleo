@@ -18,7 +18,9 @@
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.session = (function () {
-  const KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.sessions.v2';        // { sessions: [...], last: id }
+  const SUITE = ((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab';
+  const FINE_KEY = '.sessions.v2';
+  const KEY = SUITE + FINE_KEY;                // { sessions: [...], last: id }
   const OLD_KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.session.v1';     // formato precedente: una sola sessione (si converte da sola)
   const TAB_KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.session.tab';    // sessionStorage: la sessione di questa scheda
   const COUNT_KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.sessions.count.v1';   // { 'AAAA-MM-GG': quanti allenamenti iniziati quel giorno }
@@ -28,7 +30,7 @@ LogicaLab.session = (function () {
   const TICK_MS = 5000;
 
   // Stato solo in memoria: serve prima che la sessione esista (nome scritto, tempo già trascorso).
-  const mem = { firstAt: null, activeMs: 0, name: '', pair: false, names: ['', ''], lastInteraction: 0 };
+  const mem = { firstAt: null, activeMs: 0, name: '', pair: false, names: ['', ''], scritto: false, lastInteraction: 0 };
 
   /* ---------- Archivio ---------- */
   /* Colore della sessione: solo l'identificativo (come si disegna sta nelle suite: themes.css).
@@ -60,10 +62,12 @@ LogicaLab.session = (function () {
   /* Il titolo che avrebbe la prossima sessione (non consuma il numero): la scheda lo mostra già scritto. */
   function peekTitle(ts) {
     ts = ts || Date.now();
+    if (contaLaLezione()) return titoloDi(LogicaLab.activity.numero(), ts);
     return titoloDi(giaIniziati(readCount(), giorno(ts), readDb()) + 1, ts);
   }
   function takeTitle(ts, db) {
     ts = ts || Date.now();
+    if (contaLaLezione()) return titoloDi(LogicaLab.activity.numero(true), ts);
     const c = readCount(), g = giorno(ts);
     c[g] = giaIniziati(c, g, db) + 1;
     const limite = giorno(Date.now() - 3 * 24 * 60 * 60 * 1000);
@@ -71,6 +75,8 @@ LogicaLab.session = (function () {
     try { localStorage.setItem(COUNT_KEY, JSON.stringify(c)); } catch (e) { /* ignora */ }
     return titoloDi(c[g], ts);
   }
+  /* Con la lezione comune N si conta nella lezione, insieme alle altre suite: numero() dice il prossimo, numero(true) lo prende. */
+  function contaLaLezione() { return !!(LogicaLab.activity && LogicaLab.activity.numero); }
   function senzaTitolo(x) { return !x.title || !String(x.title).trim(); }
 
   /* L'intenzione: { id, free } o null. L'id è quello di una frase proposta dalla scheda (session-text.js) oppure 'mia'
@@ -110,7 +116,7 @@ LogicaLab.session = (function () {
   function applyWho(x, w) { x.pair = w.pair; x.names = w.names.slice(); x.name = displayOf(w); }
   function whoFields(w) { return { pair: w.pair, names: w.names.slice(), name: displayOf(w) }; }
   function setMem(w) { mem.pair = w.pair; mem.names = w.names.slice(); mem.name = displayOf(w); }
-  function clearMem() { mem.name = ''; mem.pair = false; mem.names = ['', '']; mem.activeMs = 0; mem.firstAt = null; }
+  function clearMem() { mem.scritto = false; mem.name = ''; mem.pair = false; mem.names = ['', '']; mem.activeMs = 0; mem.firstAt = null; }
 
   function parse(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
 
@@ -124,6 +130,43 @@ LogicaLab.session = (function () {
     return (a && a.currentId && a.currentId()) || null;
   }
   function delGruppo(x) { return (x.activity || null) === attivita(); }
+
+  /* ---------- Le altre suite della stessa lezione ----------
+     Con la lezione comune LogicaLab.activity.altre() dà le altre suite che la usano: [{ chiave, nome, chiaveFile }]. Senza, non c'è nessuna.
+     Delle loro sessioni qui si leggono il riepilogo e i Traguardi, e si possono cambiare i dettagli (nome sul resoconto); non si riprendono da qui. */
+  function altreSuite() {
+    const a = LogicaLab.activity;
+    return (a && a.altre && a.altre()) || [];
+  }
+  function archivioDi(chiave) {
+    let db = null;
+    try { db = parse(localStorage.getItem(chiave + FINE_KEY)); } catch (e) { /* ignora */ }
+    return db && Array.isArray(db.sessions) ? db : { sessions: [], last: null };
+  }
+  /* Una sessione di questa suite o di un'altra: { s, suite, db }, o null. */
+  function cerca(id) {
+    const db = readDb(), s = find(db, id);
+    if (s) return { s: s, suite: SUITE, db: db };
+    for (const x of altreSuite()) {
+      const d = archivioDi(x.chiave), t = find(d, id);
+      if (t) return { s: t, suite: x.chiave, db: d };
+    }
+    return null;
+  }
+  function ultimaAltrove(lezione) {
+    return altreSuite().reduce((t, x) => archivioDi(x.chiave).sessions.reduce((u, s) => (s.activity === lezione ? Math.max(u, s.lastActive || 0) : u), t), 0);
+  }
+  /* Chi arriva da un'altra suite trova già scritto il nome usato lì, e può cambiarlo: solo finché in questa suite non ha
+     sessioni nella lezione e non ha scritto nulla. */
+  function chiAltrove() {
+    const a = attivita();
+    if (!a || mem.scritto || readDb().sessions.some(delGruppo)) return null;
+    const con = altreSuite().flatMap(x => archivioDi(x.chiave).sessions).filter(s => s.activity === a && (s.name || '').trim());
+    con.sort((x, y) => y.lastActive - x.lastActive);
+    return con.length ? whoOf(con[0]) : null;
+  }
+  /* Chi si allena, finché non c'è una sessione. */
+  function chiInizia() { return (!mem.name.trim() && chiAltrove()) || normWho(mem); }
 
   /* Legge l'archivio, converte il formato vecchio e toglie le sessioni scadute. */
   function readDb() {
@@ -145,6 +188,8 @@ LogicaLab.session = (function () {
     const now = Date.now();
     const ultimo = {};
     db.sessions.forEach(x => { if (x.activity) ultimo[x.activity] = Math.max(ultimo[x.activity] || 0, x.lastActive); });
+    /* Una lezione che continua in un'altra suite tiene anche le sessioni ferme qui. */
+    Object.keys(ultimo).forEach(a => { if (now - ultimo[a] > KEEP_MS) ultimo[a] = Math.max(ultimo[a], ultimaAltrove(a)); });
     const kept = db.sessions.filter(x => now - (x.activity ? ultimo[x.activity] : x.lastActive) <= KEEP_MS);
     if (kept.length !== db.sessions.length) { db.sessions = kept; changed = true; }
     kept.forEach(function (x) {
@@ -182,6 +227,14 @@ LogicaLab.session = (function () {
     writeDb(db);
     return s;
   }
+  /* Come update, ma anche per una sessione di un'altra suite della lezione. */
+  function updateOvunque(id, fn) {
+    const x = cerca(id);
+    if (!x || x.suite === SUITE) return update(id, fn);
+    fn(x.s, x.db);
+    try { localStorage.setItem(x.suite + FINE_KEY, JSON.stringify(x.db)); } catch (e) { /* ignora */ }
+    return x.s;
+  }
 
   /* La sessione attiva di questa scheda, oppure null (se non c'è, è in pausa o conclusa). */
   function current() {
@@ -207,7 +260,7 @@ LogicaLab.session = (function () {
   function ensure() {
     let s = current();
     if (!s) {
-      s = create(Object.assign(whoFields(normWho(mem)), { startedAt: mem.firstAt || Date.now(), activeMs: mem.activeMs }));
+      s = create(Object.assign(whoFields(chiInizia()), { startedAt: mem.firstAt || Date.now(), activeMs: mem.activeMs }));
       mem.activeMs = 0; mem.firstAt = null;
     }
     return s;
@@ -306,12 +359,12 @@ LogicaLab.session = (function () {
 
   function getName() {
     const s = current();
-    return (s && s.name) || mem.name || '';
+    return (s && s.name) || (s ? mem.name : displayOf(chiInizia())) || '';
   }
   /* Chi si allena in questa scheda: { pair, names: [primo, secondo], name (il testo da scrivere), plural }. */
   function getWho() {
     const s = current();
-    const w = s ? whoOf(s) : normWho(mem);
+    const w = s ? whoOf(s) : chiInizia();
     return { pair: w.pair, names: w.names, name: displayOf(w), plural: isPair(w) };
   }
   /* Imposta chi si allena: w = { pair, names: [primo, secondo] }. Con id, vale per quella sessione.
@@ -320,6 +373,7 @@ LogicaLab.session = (function () {
     w = normWho(w);
     if (id) return setDetails(id, { who: w });
     setMem(w);
+    mem.scritto = true;
     const s = mem.name.trim() ? ensure() : current();
     if (s) update(s.id, x => { applyWho(x, w); x.lastActive = Date.now(); });
     notify();              // la scheda della sessione e il pannello mostrano subito i nomi (anche se la sessione è appena nata)
@@ -335,7 +389,7 @@ LogicaLab.session = (function () {
   function start(f) {
     f = f || {};
     pausaDiQuestaScheda();                         // in questa scheda una sola sessione alla volta: la precedente va in pausa e si può riprendere
-    const w = f.who ? normWho(f.who) : (f.name ? normWho({ pair: false, names: [f.name, ''] }) : normWho(mem));
+    const w = f.who ? normWho(f.who) : (f.name ? normWho({ pair: false, names: [f.name, ''] }) : chiInizia());
     const s = create(Object.assign(whoFields(w), {
       title: String(f.title || '').trim(), color: coloreValido(f.color), intent: normIntent(f.intent),
       goal: f.goal && f.goal.type ? { type: f.goal.type, n: f.goal.n } : { type: 'libera' },
@@ -416,7 +470,7 @@ LogicaLab.session = (function () {
 
   function markCertDownloaded(id) {
     id = id || (current() || {}).id;
-    if (id) update(id, x => { x.certDownloaded = true; });
+    if (id) updateOvunque(id, x => { x.certDownloaded = true; });
     notify();
   }
 
@@ -427,7 +481,7 @@ LogicaLab.session = (function () {
   }
   function setDetails(id, f) {
     if (!id) return false;
-    const s = update(id, function (x) {
+    const s = updateOvunque(id, function (x) {
       if (f.who) applyWho(x, normWho(f.who));
       else if (typeof f.name === 'string') applyWho(x, { pair: false, names: [f.name, whoOf(x).names[1]] });
       if (typeof f.title === 'string') {
@@ -473,7 +527,7 @@ LogicaLab.session = (function () {
   }
 
   /* ---------- Riepiloghi ---------- */
-  function summarize(s) {
+  function summarize(s, suite) {
     const byApp = {};
     s.entries.forEach(e => {
       const a = byApp[e.app] = byApp[e.app] || { app: e.app, title: e.appTitle, tried: 0, solved: 0, levels: {} };
@@ -483,7 +537,7 @@ LogicaLab.session = (function () {
     });
     const apps = Object.keys(byApp).map(k => byApp[k]);
     return {
-      id: s.id, activity: s.activity || null, name: s.name, pair: isPair(whoOf(s)), who: whoOf(s), title: s.title, titleAuto: !!s.titleAuto, intent: normIntent(s.intent), goal: s.goal, color: coloreValido(s.color),
+      id: s.id, suite: suite || SUITE, activity: s.activity || null, name: s.name, pair: isPair(whoOf(s)), who: whoOf(s), title: s.title, titleAuto: !!s.titleAuto, intent: normIntent(s.intent), goal: s.goal, color: coloreValido(s.color),
       status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
       concludedAt: s.concludedAt, pausedAt: s.pausedAt || null, pauses: (s.pauses || []).slice(), expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
@@ -494,9 +548,9 @@ LogicaLab.session = (function () {
     };
   }
 
-  /* Riepilogo per pannello e attestato: la sessione di questa scheda (o quella indicata), null se non c'è. */
+  /* Riepilogo per pannello e attestato: la sessione di questa scheda (o quella indicata, anche di un'altra suite della lezione), null se non c'è. */
   function summary(id) {
-    if (id) { const s = find(readDb(), id); return s ? summarize(s) : null; }
+    if (id) { const x = cerca(id); return x ? summarize(x.s, x.suite) : null; }
     const s = current();
     return s ? summarize(s) : null;
   }
@@ -580,7 +634,7 @@ LogicaLab.session = (function () {
     return out.sort((a, b) => a.at - b.at);
   }
   function traguardi(id) {
-    const x = id ? find(readDb(), id) : current();
+    const x = id ? (cerca(id) || {}).s : current();
     return x ? traguardiDi(x.entries) : [];
   }
 

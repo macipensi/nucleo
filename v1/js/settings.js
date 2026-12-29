@@ -89,7 +89,10 @@ LogicaLab.settings = (function () {
      Sta in una chiave a parte, { id, at, activity }. I computer sono condivisi: fuori dalla lezione torna Chiaro
      dopo 4 ore senza usare le app; durante una lezione appartiene all'attività (un'altra attività parte da Chiaro). */
   const TEMA_KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.tema.v1';
-  const ATTIVITA_KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.activity.v1';      // lo scrive activity.js, che qui nel <head> non c'è ancora
+  /* La lezione in corso la scrive activity.js, che qui nel <head> non c'è ancora. Le suite che lo dichiarano in suite.js
+     (lezioneComune: true) hanno la stessa lezione, in un archivio comune; le altre ognuna la sua. */
+  const ATTIVITA_KEY = ((globalThis.LogicaLab || {}).suite || {}).lezioneComune ? 'palestra.lezione.v1'
+    : (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.activity.v1';
   const TEMI = [['chiaro', 'Chiaro'], ['scuro', 'Scuro'], ['caldo', 'Caldo']];
   const TEMA_MS = 4 * 60 * 60 * 1000;
 
