@@ -1,0 +1,61 @@
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* Lezione: il dialog [finestra] «Concludi la lezione» (activity-report.js). Misura, pagine e passi sono in base.css (.ll-libro). */
+
+/* Pagina sinistra */
+.conc-testata, .conc-rimando { display: flex; align-items: flex-start; gap: .8rem; }
+.conc-testata .ll-res { flex: none; margin: .1rem 0 0 .15rem; }
+.conc-rimando { margin: 0 0 .75rem .15rem; }
+.conc-rimando .ll-res { flex: none; }
+.ll-libro__sx .conc-rimando p { margin: 0; }
+.conc-link { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: .25rem 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
+/* Passo 1: le sessioni, ognuna con la sua tabella di una riga */
+/* La misura di .conc-percorso in em decide se la tabella ci sta (vedi in fondo): con OpenDyslexic, più largo, l'em vale di più. */
+.conc-percorso { list-style: none; margin: 0; padding: 0; container-type: inline-size; font-size: 1rem; }
+:root[data-font="dislessia"] .conc-percorso { font-size: 1.4rem; }
+.conc-percorso > li { font-size: 1rem; padding: 1.1rem 0 1.2rem; border-top: 1px solid var(--line); }
+.conc-percorso > li:first-child { border-top: 0; padding-top: 0; }
+.conc-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .6rem; }
+.conc-testa h4, .conc-titolo { margin: 0; font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; }
+.conc-testa h4 span { font-weight: 400; color: var(--text-soft); }
+.conc-tabella { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 1rem; line-height: 1.4; }
+.conc-tabella th { padding: .3rem .6rem; font-size: .9rem; font-weight: 600; text-align: left; vertical-align: bottom; color: var(--text-soft); background: var(--surface-2); }
+.conc-tabella td { padding: .5rem .6rem; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.conc-tabella td div + div { margin-top: .15rem; }
+.conc-tabella .conc-num { font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+.conc-tabella th:nth-child(1) { width: 10%; } .conc-tabella th:nth-child(2) { width: 12%; } .conc-tabella th:nth-child(3) { width: 12%; }
+.conc-tabella th:nth-child(4) { width: 20%; } .conc-tabella th:nth-child(5) { width: 29%; }
+/* Con la colonna «Suite» */
+.conc-tabella--suite th:nth-child(2), .conc-tabella--suite th:nth-child(3) { width: 11%; } .conc-tabella--suite th:nth-child(4) { width: 18%; }
+.conc-tabella--suite th:nth-child(5) { width: 21%; } .conc-tabella--suite th:nth-child(7) { width: 14%; }
+.conc-traguardo { margin: .6rem 0 0; padding-left: .6rem; }
+.conc-vuota { margin: 0; color: var(--text-soft); }
+
+/* Passi 2, 3 e 4 */
+.conc-elenco { margin: .5rem 0 1rem; padding-left: 1.3rem; }
+.conc-elenco li + li { margin-top: .35rem; }
+.conc-anteprima { display: block; width: auto; max-width: 100%; max-height: min(52vh, 430px); margin: 0 auto; }
+.conc-esiti { list-style: none; display: grid; gap: .9rem; margin: 0 0 1.5rem; padding: 0; }
+.conc-esiti li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; padding: 1rem 1.1rem;
+  border: 2px solid var(--hint-line); border-radius: var(--radius-sm); background: var(--hint-soft); color: var(--hint-text); }
+.conc-esiti li.conc-ok { border-color: var(--ok-line); background: var(--ok-soft); color: var(--ok-text); }
+.conc-segno { width: 1.6rem; font-size: 1.4rem; font-weight: 700; text-align: center; }
+.conc-esiti strong { display: block; }
+
+@media (max-width: 860px) {
+  .conc-testata .ll-res { width: 2.6rem; height: 2.6rem; border-width: 3px; }
+}
+/* Telefono, o testo grande: la riga diventa tre numeri e, sotto, le voci, ognuna con la sua intestazione */
+@container (max-width: 38em) {
+  .conc-tabella, .conc-tabella tbody { display: block; }
+  .conc-tabella thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .conc-tabella tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .conc-tabella td { padding: .35rem .5rem; border: 0; }
+  .conc-tabella td::before { content: attr(data-campo); display: block; font-size: .9rem; font-weight: 600; color: var(--text-soft); }
+  .conc-tabella td.conc-num { background: var(--surface-2); }
+  .conc-tabella td:not(.conc-num) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .conc-esiti li { grid-template-columns: auto minmax(0, 1fr); }
+  .conc-esiti .btn { grid-column: 2; justify-self: start; }
+}
