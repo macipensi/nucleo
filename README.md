@@ -149,8 +149,8 @@ La usano Logica Lab (dalla suite 1.64.0) e Labirinti, dal 29 dicembre 2026; Circ
 La prima volta che si apre in un browser dopo il passaggio, una suite cancella le proprie sessioni, partite e lezioni di prima; le impostazioni restano.
 
 ## Colonna della sessione
-`js/tiles.js` crea `.tiles-col`, un riquadro unico con due zone. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
-(«Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto di sessione». Zona 2, `.tiles-extra`: sotto una linea,
+`js/tiles.js` crea `.tiles-col`, una colonna con due zone, ognuna con la propria cornice. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
+(«Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto di sessione». Zona 2, `.tiles-extra`:
 vuota e nascosta, ogni suite può riempirla da un proprio file. Il riempimento va fatto dopo che `tiles.js` ha creato la colonna
 (per esempio con `setTimeout` dentro `DOMContentLoaded`). Sul telefono «Mostra dettagli» mette la classe `tiles--aperta` su `.tiles`.
 

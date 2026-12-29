@@ -75,7 +75,7 @@
 .lesson-offer .btn { flex: 1 1 auto; min-height: 2rem; padding-block: .15rem; margin: 0; font-size: .9rem; }
 .lesson-size { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .lesson-size legend { font-weight: 700; margin-bottom: .5rem; padding: 0; }
-/* Sotto i 1200 px la colonna è un riquadro sopra lo schema: fascia su una riga, avatar piccolo. */
+/* Sotto i 1200 px la colonna sta sopra lo schema: fascia su una riga, avatar piccolo. */
 @media (max-width: 1199px) {
   .lesson-box__title { flex: 0 0 auto; }
   .lesson-box__foot { min-height: 0; }

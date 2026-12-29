@@ -274,7 +274,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 
 /* Scheda dello schema: la griglia e i comandi hanno la stessa larghezza.
    Al massimo 680 px, ma non più alta dello schermo (lo schema è quadrato; sotto ci sono i pulsanti, sopra la riga delle regole). */
-.game-col, .tiles-col, .side-panel {
+.game-col, .tiles, .tiles-extra, .side-panel {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .game-col { width: min(100%, var(--col-gioco)); margin: 0 auto; padding: var(--scheda-pad); }
@@ -582,10 +582,10 @@ details.rules-panel li + li { margin-top: 0; }
 html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 
 /* ---------- Scheda della sessione (tiles.js): chi gioca e il percorso a tessere ---------- */
-.tiles-col { margin: 0 0 .5rem; display: flex; flex-direction: column; min-width: 0; }
-.tiles-col:has(> .tiles[hidden]) { border: 0; box-shadow: none; background: none; }
+/* La colonna è solo un contenitore: sessione (.tiles) e zona 2 (.tiles-extra, di solito la lezione) hanno ognuna la sua cornice. */
+.tiles-col { margin: 0 0 .5rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
 .tiles-extra:not(:has(> :not([hidden]))) { display: none; }
-.tiles-extra { border-top: 1px solid var(--line); padding: .5rem; }        /* la linea tra le due zone */
+.tiles-extra { padding: .5rem; }
 .tiles { margin: 0; padding: .5rem; display: flex; flex-direction: column; gap: .4rem; }
 .tiles__body { display: flex; flex-direction: column; gap: .4rem; }
 .tiles__section { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; }
@@ -680,9 +680,11 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
   .play-layout--3.play-layout--tiles { grid-template-columns: minmax(0, 1fr) var(--col-lato) minmax(0, var(--col-gioco)) var(--col-lato) minmax(0, 1fr); }
   .play-layout--tiles > .rules-panel, .play-layout--tiles > .session-banner { grid-column: 2 / -2; }
   .play-layout--tiles > .tiles-col { grid-column: 2; position: sticky; top: 1rem; align-self: start; margin: 0; max-height: calc(100vh - 2rem); }
-  .play-layout--tiles > .tiles-col { max-height: var(--col-alto, calc(100vh - 2rem)); }
+  .play-layout--tiles > .tiles-col { max-height: calc(var(--col-alto, 100vh - 2rem) + .625rem); }   /* più il margine per l'ombra, sotto */
   /* La colonna sta nell'altezza disponibile: fascia, «Resoconto di sessione» e zona 2 restano fermi, scorre il corpo della sessione. */
   .play-layout--tiles > .tiles-col { overflow-y: auto; }
+  /* Chi scorre taglia ciò che esce dai suoi bordi: questo margine invisibile lascia posto alle ombre, senza spostare le cornici. */
+  .play-layout--tiles > .tiles-col { --ombra: .625rem; padding: 0 var(--ombra) var(--ombra); margin: 0 calc(-1 * var(--ombra)) calc(-1 * var(--ombra)); }
   .play-layout--tiles .tiles { flex: 1 1 auto; min-height: 12rem; }
   .play-layout--tiles .tiles > * { flex-shrink: 0; }
   .play-layout--tiles .tiles > .tiles__body { flex: 1 1 0; flex-basis: auto; flex-shrink: 1; min-height: 0; overflow-y: auto; }
