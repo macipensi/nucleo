@@ -34,13 +34,20 @@ const CON_IL_NUCLEO = [
   ['scegliere l\'allenamento libero', async p => { await p.click('#sc-tab-3'); await p.locator('input[name="sc-goal"][value="libera"]').check({ force: true }); }],
   ['premere «Comincio»', p => p.click('#sc-ok')]
 ];
-const CON_CIRCUITI = [                                         // finestre proprie, più semplici
-  /* Con la testata del nucleo si apre da sola la prima volta, prima della fine del caricamento; con quella di Circuiti no.
-     Si chiude solo questa: se si apre un altro dialog, il giro deve fermarsi. */
-  ['chiudere «Come si usa», se è aperto', async p => { if (await p.locator('#rules-dialog[open]').count()) await p.keyboard.press('Escape'); }],
+/* Circuiti, con i suoi dialog più semplici. Da togliere dopo il passo 12, quando le app 01 e 02 avranno la sessione del nucleo. */
+const CON_CIRCUITI_VECCHI = [
   ['premere «Inizia una sessione»', p => p.click('#session-panel button:has-text("Inizia una sessione")')],
   ['scegliere l\'allenamento libero', p => p.check('input[name="sd-goal"][value="libera"]')],
   ['premere «Inizia»', p => p.click('[data-suite-modal] button[type="submit"]')]
+];
+/* Vale per la pagina di oggi e per quella con la sessione del nucleo: guarda quale pulsante c'è e restituisce i gesti che seguono. */
+const CON_CIRCUITI = [
+  /* Si apre da sola la prima volta, prima della fine del caricamento. Si chiude solo questa: se si apre un altro dialog, il giro deve fermarsi. */
+  ['chiudere «Come si usa», se è aperto', async p => { if (await p.locator('#rules-dialog[open]').count()) await p.keyboard.press('Escape'); }],
+  ['trovare «Inizia una sessione», né del nucleo né di Circuiti', async p => {
+    await p.locator('.tiles__start, #session-panel button:has-text("Inizia una sessione")').first().waitFor();
+    return await p.locator('.tiles__start').count() ? CON_IL_NUCLEO.slice(1) : CON_CIRCUITI_VECCHI;
+  }]
 ];
 /* I gesti per svolgere una prova. Gli esercizi sono casuali: conta che la prova sia registrata, non che sia giusta. */
 const PROVA_TRAINER = [['scegliere una risposta', p => p.click('[data-answer] >> nth=0')]];
@@ -236,7 +243,13 @@ async function miniGiro(browser, cartellaMain) {
     }));
     try {
       await pagina.goto(SITO + '/' + g.pagina, { waitUntil: 'load' });
-      for (const [nome, fai] of [...g.inizia, ...(g.prova || [])]) { passo = nome; await fai(pagina); }
+      const gesti = [...g.inizia, ...(g.prova || [])];
+      while (gesti.length) {
+        const [nome, fai] = gesti.shift();
+        passo = nome;
+        const seguono = await fai(pagina);                   // un gesto può restituire quelli da fare subito dopo
+        if (Array.isArray(seguono)) gesti.unshift(...seguono);
+      }
       passo = 'leggere la sessione';
       const prima = await leggi();
       stato.nucleo = nucleoA;
