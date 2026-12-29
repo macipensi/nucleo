@@ -127,8 +127,8 @@ I simboli sono in `js/ui.js`: `LogicaLab.ui.simbolo('sessione')` o `simbolo('lez
 `btn btn--res`. Accanto al simbolo si scrive sempre il nome. I colori dei quattro temi sono in `css/themes.css` (`--res-sessione`, `--res-lezione`).
 
 ## Lezione comune
-Una sola lezione per tutte le suite che la usano: una chiave, un avatar, una chiusura, un resoconto. **Nessuna suite la carica ancora:** finché Logica Lab non passa,
-usa i suoi file, e una correzione alla lezione va fatta in tutti e due i posti.
+Una sola lezione per tutte le suite che la usano: una chiave, un avatar, una chiusura, un resoconto.
+La usa Logica Lab, dal 29 dicembre 2026 (suite 1.64.0); Labirinti e Circuiti non ancora.
 
 - **File**, in `v1/js/`: `suite-elenco.js` (sigle), `lesson-key.js` (chiave), `activity.js` (apertura, rientro, scadenza, cancellazione), `lesson-key-ui.js`,
   `default-lesson.js` e `default-lesson-ui.js` (durata e zona «Lezione»), `avatar.js`, `activity-code.js` (`LLR1`), `activity-report.js` («Concludi la lezione»),
@@ -160,8 +160,10 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 
 ## Chi lo usa
 - **Logica Lab e Labirinti:** caricano da qui tutte le parti comuni.
+- **Lezione comune:** per ora solo Logica Lab.
 - **Circuiti:** carica da qui la home, `ui.js`, `settings.js`, «Personalizza» e i fogli di stile `base.css`, `temi-suite.css` e `themes.css` in tutte le pagine;
-  nelle app 01 e 02 anche `levels.js`, `messages.js`, `tiles-core.js` e `session.js`. Testata, parte visibile delle sessioni e resoconto sono ancora suoi.
+  nelle app 01 e 02 anche testata, «Come si usa», gradi, messaggi, sessione (colonna, dialog [finestre], suoni) e resoconto di sessione. Restano suoi, tra l'altro,
+  il guscio delle app (`suite-shell.js`), i suggerimenti sul grado (`level-hints.js`) e la breadboard.
 - **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
 

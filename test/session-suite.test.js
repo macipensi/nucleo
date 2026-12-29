@@ -43,6 +43,32 @@ const prova = L => L.session.record({ app: 'x', appTitle: 'X', level: 'Sfida', s
   ok(testi.includes('◆  LOGICA LAB  ◆'), 'il resoconto di sessione porta il nome della sua suite');
 }
 
+/* il resoconto dice di che allenamento si tratta: conta la suite della sessione, non quella della pagina */
+{
+  const local = new Archivio(), righe = {};
+  const scrivi = (L, summary) => {
+    const testi = [], ctx = new Proxy({ measureText: () => ({ width: 10 }), fillText: t => testi.push(t) }, { get: (o, k) => (k in o ? o[k] : () => {}), set: () => true });
+    L.certificate.draw({ getContext: () => ctx }, { name: 'Giulia', summary });
+    return testi.join(' | ');
+  };
+  Object.keys(SUITE).forEach(id => {
+    const L = apri(id, local);
+    L.session.start({ who: { pair: false, names: ['Giulia', ''] } });
+    righe[id] = [scrivi(L, L.session.summary())];
+    prova(L);
+    L.session.record({ app: 'y', appTitle: 'Y', level: 'Sfida', solved: true });
+    righe[id].push(scrivi(L, L.session.summary()), L.session.summary().id);
+  });
+  Object.keys(SUITE).forEach(id => {
+    const come = id === 'circuiti' ? 'sui circuiti' : 'di logica';
+    ok(righe[id][0].includes('ha iniziato il suo allenamento ' + come + ' |'), id + ': senza prove, «allenamento ' + come + '»');
+    ok(righe[id][1].includes('ha svolto un allenamento ' + come + ' con 2 app diverse'), id + ': con due app, «allenamento ' + come + '»');
+  });
+  const L = apri('logicalab', local), C = apri('circuiti', local);
+  ok(scrivi(L, L.session.summary(righe.circuiti[2])).includes('sui circuiti'), 'una sessione di Circuiti aperta da Logica Lab dice «sui circuiti»');
+  ok(scrivi(C, C.session.summary(righe.logicalab[2])).includes('di logica'), 'e una di Logica Lab aperta da Circuiti dice «di logica»');
+}
+
 /* se si è scritto (o tolto) il nome, non si ripropone */
 {
   const local = new Archivio();

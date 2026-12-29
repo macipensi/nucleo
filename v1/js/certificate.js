@@ -21,12 +21,16 @@ LogicaLab.certificate = (function () {
     return a.altre().filter(x => x.chiave === sum.suite)[0] || qui;
   }
 
+  /* Come si chiama l'allenamento nelle suite che non sono «di logica», per `chiave`. Conta la suite della sessione, non quella della pagina. */
+  const DI_CHE_COSA = { circuiti: 'sui circuiti' };
+  const allenamento = sum => 'allenamento ' + (DI_CHE_COSA[suiteDi(sum).chiave] || 'di logica');
+
   /* Singolare o plurale: per una coppia («Giulia e Marco») i verbi vanno al plurale. */
   const verbo = (pair, uno, molti) => (pair ? molti : uno);
 
   /* Le righe centrali: più specifiche se la sessione ha riguardato una sola app. */
   function bodyLines(sum, pair) {
-    if (!sum || sum.total === 0) return [verbo(pair, 'ha iniziato il suo', 'hanno iniziato il loro') + ' allenamento di logica'];
+    if (!sum || sum.total === 0) return [verbo(pair, 'ha iniziato il suo', 'hanno iniziato il loro') + ' ' + allenamento(sum)];
     const n = sum.total;
     const sfide = n === 1 ? '1 prova esaminata' : n + ' prove esaminate';
     const out = [];
@@ -36,7 +40,7 @@ LogicaLab.certificate = (function () {
       out.push('con ' + sfide + (levels.length === 1 ? ', grado di difficoltà ' + levels[0]
         : ' (' + levels.map(k => k + ' ' + sum.single.levels[k]).join(', ') + ')'));
     } else {
-      out.push(verbo(pair, 'ha svolto', 'hanno svolto') + ' un allenamento di logica con ' + sum.apps.length + ' app diverse');
+      out.push(verbo(pair, 'ha svolto', 'hanno svolto') + ' un ' + allenamento(sum) + ' con ' + sum.apps.length + ' app diverse');
       sum.apps.slice(0, 3).forEach((a, i) => {
         if (i === 2 && sum.apps.length > 3) out.push('e altre ' + (sum.apps.length - 2) + ' app');
         else out.push('«' + a.title + '»: ' + a.tried + (a.tried === 1 ? ' prova' : ' prove'));
