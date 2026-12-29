@@ -4,10 +4,10 @@
    - mount(): disegna la scheda della sessione: la tessera colorata (titolo «Sessione …», nomi, orario di inizio, un riquadro con
      «come ci alleniamo» e «cosa vogliamo allenare»,
      «Modifica sessione», «Metti in pausa» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
-     «Resoconto». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
+     «Resoconto di sessione». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
      La colonna .tiles-col è un riquadro unico, come gli altri due, con due zone. Zona 1 (nav.tiles): la fascia .tiles__head nel
-     colore della sessione (titoletto «Sessione», nome, orario), poi il resto (.tiles__body) e «Resoconto». Senza una sessione in corso
+     colore della sessione (titoletto «Sessione», nome, orario), poi il resto (.tiles__body) e «Resoconto di sessione». Senza una sessione in corso
      (anche in pausa) la fascia è grigia (.tiles--vuota). Zona 2: .tiles-extra, sotto una linea, vuota e nascosta finché una suite non
      la riempie. Su schermo largo, se la colonna non ci sta nello schermo, scorre solo .tiles__body.
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
@@ -218,7 +218,9 @@ LogicaLab.tiles = (function () {
     const box = el('div', 'tiles__real');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', tx.fuori);
-    const bRes = el('button', 'btn tiles__rbtn', tx.resoconto);
+    const bRes = el('button', 'btn btn--res tiles__rbtn');
+    if (LogicaLab.ui.simbolo) bRes.appendChild(LogicaLab.ui.simbolo('sessione'));
+    bRes.appendChild(el('span', '', tx.resoconto));
     bRes.type = 'button';
     bRes.addEventListener('click', function () {
       const cur = LogicaLab.session.summary();

@@ -1,6 +1,6 @@
 # Nucleo
 
-Le parti comuni delle suite di webapp (testata, sessioni, Resoconto, «Personalizza», «Come si usa», impostazioni, temi, caratteri).
+Le parti comuni delle suite di webapp (testata, sessioni, resoconto di sessione, «Personalizza», «Come si usa», impostazioni, temi, caratteri).
 Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano (vedi [Chi lo usa](#chi-lo-usa)).
 
 ## Regole
@@ -87,7 +87,7 @@ Non compare nella dashboard (chiave `dashboard`) né nelle app, che non caricano
 (e in `strumenti/prova.js`, che lo controlla). Una suite nuova va aggiunta a `SUITE`, `HOME` e `GIRI` in `prova.js`.
 
 ### Nomi brevi (`breve`)
-- Dicono che cosa si fa, in 2-3 parole; `title` si usa dove il nome compare senza la serie (Resoconto, sessioni).
+- Dicono che cosa si fa, in 2-3 parole; `title` si usa dove il nome compare senza la serie (resoconto di sessione, sessioni).
 - Stessa attività, stesse parole in tutte le suite; tra serie diverse il nome si può ripetere.
 - Parole già fissate: «Trova errori» (cercare ed eventualmente correggere errori), «Completa lo schema» (esercizi di completamento), «Trova prime mosse» (aperture).
 - Se nella stessa serie due app fanno la stessa cosa, si aggiunge ciò che le distingue («Trova errori, 2 ponti»), anche oltre le 3 parole.
@@ -105,11 +105,23 @@ La misura non dipende dal contenuto, che se è lungo scorre dentro: 1220 × 760 
 - **`passi`** e **`imposta({…})`**: lavori in più passi, cambiando le parti senza riaprire il dialog. Per un elenco da leggere `passi` è un `<ol>`:
   il passo attuale ha `aria-current="step"` e il nome sta in un elemento dentro `<li>`, perché sul telefono si vedono solo i numeri.
 
+Un dialog si può aprire sopra un altro: alla chiusura si torna a quello sotto, nello stesso punto. Se quello sotto può ridisegnarsi nel frattempo,
+il pulsante di partenza deve avere un `id` o un `data-ritorno` che non cambia: così il focus ritrova il pulsante nuovo.
+
 Tutte le opzioni sono descritte in `ui.js`. `wide` e `full` sono accettate, ma non cambiano più la misura.
+
+## I due resoconti
+- **Resoconto di sessione:** riassume una sola sessione. Sta qui, in `js/certificate.js`: `LogicaLab.certificate.open({ id })`, anche sopra un altro dialog.
+  Simbolo: un foglio, fondo vuoto, bordo verde acqua.
+- **Resoconto di lezione:** riassume tutte le sessioni di una lezione. Per ora lo fa Logica Lab. Simbolo: una cartella con i fogli, fondo viola pieno.
+
+I simboli sono in `js/ui.js`: `LogicaLab.ui.simbolo('sessione')` o `simbolo('lezione')` nelle pagine, con `true` come secondo valore per averlo grande;
+`LogicaLab.ui.disegnaSimbolo(ctx, 'lezione', x, y, lato)` nelle immagini, con i colori in `LogicaLab.ui.RESOCONTI`. Un pulsante con il simbolo ha le classi
+`btn btn--res`. Accanto al simbolo si scrive sempre il nome. I colori dei quattro temi sono in `css/themes.css` (`--res-sessione`, `--res-lezione`).
 
 ## Colonna della sessione
 `js/tiles.js` crea `.tiles-col`, un riquadro unico con due zone. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
-(«Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto». Zona 2, `.tiles-extra`: sotto una linea,
+(«Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto di sessione». Zona 2, `.tiles-extra`: sotto una linea,
 vuota e nascosta, ogni suite può riempirla da un proprio file. Il riempimento va fatto dopo che `tiles.js` ha creato la colonna
 (per esempio con `setTimeout` dentro `DOMContentLoaded`). Sul telefono «Mostra dettagli» mette la classe `tiles--aperta` su `.tiles`.
 
@@ -119,8 +131,8 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 
 ## Chi lo usa
 - **Logica Lab e Labirinti:** caricano da qui tutte le parti comuni.
-- **Circuiti:** carica da qui la home (`home.js`, `home.css`), compreso «Tutte le suite», e `temi-suite.css` in tutte le pagine; nelle app 01 e 02 anche
-  `levels.js`, `messages.js`, `tiles-core.js` e `session.js`. Testata, finestre e «Personalizza» sono ancora sue.
+- **Circuiti:** carica da qui la home, `ui.js`, `settings.js`, «Personalizza» e i fogli di stile `base.css`, `temi-suite.css` e `themes.css` in tutte le pagine;
+  nelle app 01 e 02 anche `levels.js`, `messages.js`, `tiles-core.js` e `session.js`. Testata, parte visibile delle sessioni e resoconto sono ancora suoi.
 - **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
 
