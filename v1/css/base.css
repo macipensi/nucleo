@@ -545,16 +545,22 @@ details.rules-panel li + li { margin-top: 0; }
 /* Scheda del grado di difficoltà (shared/js/grade-info.js): sotto il selettore, richiudibile */
 .grade-info {
   background: var(--surface-2); color: var(--text);
-  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .1rem .75rem;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .1rem .4rem .1rem .75rem;
 }
 .grade-info[hidden] { display: none; }
 .grade-info > summary {
-  display: flex; align-items: center; gap: .5rem;
+  position: relative; display: flex; align-items: center; gap: .5rem;
   min-height: 40px; cursor: pointer; list-style: none;
 }
 .grade-info > summary::-webkit-details-marker { display: none; }
-.grade-info > summary::before { content: "\25B8"; flex: none; }   /* ▸ */
-.grade-info[open] > summary::before { content: "\25BE"; }          /* ▾ */
+/* A destra una freccia in un cerchio pieno: in giù se la scheda è chiusa, in su se è aperta. Si preme tutta la riga. */
+.grade-info > summary::after { content: ""; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--brand); }
+.grade-info > summary::before {
+  content: ""; position: absolute; right: 11px; top: 50%; width: 10px; height: 10px; box-sizing: border-box;
+  border: solid var(--on-brand); border-width: 0 3px 3px 0; transform: translateY(-70%) rotate(45deg);
+}
+.grade-info[open] > summary::before { transform: translateY(-30%) rotate(225deg); }
+.grade-info__titolo { flex: 1; min-width: 0; overflow-wrap: anywhere; }   /* con il testo grande va a capo e non spinge fuori la freccia */
 .grade-info__sintesi { color: var(--text-soft); }
 .grade-info__sintesi::before { content: "\00B7"; margin: 0 .45rem; }
 .grade-info__corpo { padding: .1rem 0 .6rem; font-size: .95rem; }
