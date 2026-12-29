@@ -14,6 +14,13 @@ LogicaLab.certificate = (function () {
     return new Date(ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
+  /* La suite di una sessione: { nome, chiaveFile }. Con la lezione comune può essere un'altra (session.js, altreSuite). */
+  function suiteDi(sum) {
+    const qui = (globalThis.LogicaLab || {}).suite || {}, a = LogicaLab.activity;
+    if (!sum || !sum.suite || sum.suite === qui.chiave || !a || !a.altre) return qui;
+    return a.altre().filter(x => x.chiave === sum.suite)[0] || qui;
+  }
+
   /* Singolare o plurale: per una coppia («Giulia e Marco») i verbi vanno al plurale. */
   const verbo = (pair, uno, molti) => (pair ? molti : uno);
 
@@ -70,7 +77,7 @@ LogicaLab.certificate = (function () {
     const ui = LogicaLab.ui || {};
     if (ui.disegnaSimbolo) ui.disegnaSimbolo(ctx, 'sessione', W / 2 - 75, 120, 150);
 
-    centered(ctx, '◆  ' + ((globalThis.LogicaLab || {}).suite || {}).nome.toUpperCase() + '  ◆', 335, 42, '700', '#3b5bdb', 1200);
+    centered(ctx, '◆  ' + suiteDi(data.summary).nome.toUpperCase() + '  ◆', 335, 42, '700', '#3b5bdb', 1200);
     centered(ctx, 'Resoconto di sessione', 440, 96, '700', C, 1400);
     centered(ctx, 'con questo resoconto si ricorda che', 525, 42, '400', '#5a6275', 1200);
 
@@ -104,7 +111,7 @@ LogicaLab.certificate = (function () {
     ctx.strokeRect(80, 80, W - 160, H - 160);
     if (maestro) { ctx.strokeStyle = C.stelle; ctx.lineWidth = 3; ctx.strokeRect(104, 104, W - 208, H - 208); }
 
-    centered(ctx, '◆  ' + ((globalThis.LogicaLab || {}).suite || {}).nome.toUpperCase() + '  ◆', 250, 46, '700', C.marchio, 1200);
+    centered(ctx, '◆  ' + suiteDi(data.summary).nome.toUpperCase() + '  ◆', 250, 46, '700', C.marchio, 1200);
     centered(ctx, 'Traguardo ' + (t.fasciaNome || ''), 390, 120, '700', '#1f2430', 1400);
     centered(ctx, maestro ? '★  ★  ★  ★  ★' : '★  ★  ★', 490, 56, '400', C.stelle, 800);
 
@@ -228,8 +235,8 @@ LogicaLab.certificate = (function () {
 
     function redraw() { info.summary = sum(); draw(canvas, info); }
     function scaricato() { if (id) S.markCertDownloaded(id); }
-    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'resoconto-sessione-' + ((globalThis.LogicaLab || {}).suite || {}).chiaveFile + '.png'), 'image/png'); scaricato(); });
-    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'resoconto-sessione-' + ((globalThis.LogicaLab || {}).suite || {}).chiaveFile + '.pdf'); scaricato(); });
+    bPng.addEventListener('click', () => { canvas.toBlob(b => download(b, 'resoconto-sessione-' + suiteDi(s0).chiaveFile + '.png'), 'image/png'); scaricato(); });
+    bPdf.addEventListener('click', () => { download(canvasToPdfBlob(canvas), 'resoconto-sessione-' + suiteDi(s0).chiaveFile + '.pdf'); scaricato(); });
 
     const quale = s0 ? [LogicaLab.sessionText.titleLabel(s0), 'ore ' + S.clockText(s0.startedAt)].filter(Boolean).join(', ') + '.' : null;
     LogicaLab.ui.libro('Resoconto di sessione', wrap, {
@@ -247,7 +254,7 @@ LogicaLab.certificate = (function () {
     if (!t) return;
     const sum = sid ? S.summary(sid) : null;
     const quem = () => (sid ? S.summary(sid) : S.getWho()) || {};
-    const info = { name: quem().name || '', pair: !!(quem().pair || quem().plural), traguardo: t };
+    const info = { name: quem().name || '', pair: !!(quem().pair || quem().plural), traguardo: t, summary: sum };
 
     const wrap = document.createElement('div');
     wrap.className = 'cert-pagina';
