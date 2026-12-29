@@ -3,6 +3,7 @@
    Convenzioni: <body data-app="id-dell-app">, selettore di livello #level, messaggi #feedback.
    1. Avviso gentile: se si sceglie un livello più alto di quello suggerito compare una nota accanto al
       selettore. Una sola volta per sessione e per fascia. Il livello scelto parte comunque.
+      Non compare se il cambio viene dal pulsante del suggerimento (punto 2): l'app sconsiglierebbe ciò che ha appena proposto.
    2. Suggerimento a fine schema: se gli ultimi schemi sono andati bene (o male) compare, sotto il messaggio,
       l'invito a provare un livello più alto (o più facile), con un pulsante. Decide sempre lo studente.
    3. Leggenda (internamente «maestro»): è l'unico grado che si apre con un patto (vedi levels.js). Se mancano i
@@ -61,6 +62,7 @@
   /* Leggenda: il grado non parte finché il patto non è completo. */
   const maestroId = L.livelloDiFascia(app, 'maestro');
   let prev = '';
+  let daSuggerimento = false;                               // vero solo durante il change lanciato dal pulsante del suggerimento
   function scegliObiettivo() {
     const s = S.summary();
     if (window.LogicaLab.sessionUI) LogicaLab.sessionUI.startDialog(s ? { edit: s.id, tab: 3 } : { tab: 3 });
@@ -87,6 +89,7 @@
       return;
     }
     prev = sel.value;
+    if (daSuggerimento) return;                             // e non conta come avviso già dato
     const c = S.levelCheck(appId, sel.value);
     if (!c.forzato || !c.fascia || !c.suggerita) return;
     const k = sessioneId() + '|' + appId + '|' + c.fascia;
@@ -133,7 +136,9 @@
     b.type = 'button';
     b.addEventListener('click', function () {
       sel.value = livello;
-      sel.dispatchEvent(new Event('change'));          // l'app prepara un nuovo schema a quel livello
+      daSuggerimento = true;
+      try { sel.dispatchEvent(new Event('change')); }  // l'app prepara un nuovo schema a quel livello
+      finally { daSuggerimento = false; }
     });
     box.appendChild(b);
     fb.appendChild(box);
