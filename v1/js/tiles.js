@@ -6,9 +6,9 @@
      «Modifica sessione», «Metti in pausa» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
      «Resoconto di sessione». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
-     La colonna .tiles-col è un riquadro unico, come gli altri due, con due zone. Zona 1 (nav.tiles): la fascia .tiles__head nel
+     La colonna .tiles-col contiene due zone, ognuna con la cornice delle altre schede. Zona 1 (nav.tiles): la fascia .tiles__head nel
      colore della sessione (titoletto «Sessione», nome, orario), poi il resto (.tiles__body) e «Resoconto di sessione». Senza una sessione in corso
-     (anche in pausa) la fascia è grigia (.tiles--vuota). Zona 2: .tiles-extra, sotto una linea, vuota e nascosta finché una suite non
+     (anche in pausa) la fascia è grigia (.tiles--vuota). Zona 2: .tiles-extra, sotto, vuota e nascosta finché una suite non
      la riempie. Su schermo largo, se la colonna non ci sta nello schermo, scorre solo .tiles__body.
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
      Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema. Fino a 860 px la scheda resta bassa,
