@@ -335,6 +335,14 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   background: var(--sess); color: var(--sess-on); font-weight: 700; font-size: .85rem; letter-spacing: .04em;
   padding: .12rem .9rem; border-radius: 999px; white-space: nowrap; }
 
+/* Pausa tra uno schema e il successivo (layout.js, LogicaLab.pausa): un riquadro vuoto grande quanto lo schema.
+   Ciò che riguarda lo schema di prima non si vede, ma tiene il suo posto: la pagina non si sposta. */
+html[data-pausa] #board-wrap { position: relative; }
+html[data-pausa] #board-wrap > :not(.pausa-vuoto),
+html[data-pausa] :is(#status, #codice, #pane-msg, #feedback, [data-pausa="nascondi"]) { visibility: hidden !important; }
+#board-wrap > .pausa-vuoto { position: absolute; box-sizing: border-box; outline: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+
 /* Regole richiudibili: aperte la prima volta, poi chiuse (shared/js/layout.js). Compatte: una riga sottile da chiuse. */
 details.rules-panel { padding: .2rem 1rem; }
 details.rules-panel[open] { padding-bottom: .75rem; }

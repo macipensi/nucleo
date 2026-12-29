@@ -262,9 +262,12 @@ LogicaLab.misure = (function () {
   const dentro = (el, sel) => !!(el && el.closest && el.closest(sel));
   function usato(nome) { inCorso(p => { if (p.comandi.indexOf(nome) < 0) p.comandi.push(nome); }); }
 
+  /* La pausa tra due schemi (layout.js) non si conta in nessuna delle due prove: né tempo né clic. */
+  const inPausa = () => !!(LogicaLab.pausa && LogicaLab.pausa.inCorso());
+
   /* Lo schema è pronto quando è finita l'apparizione e non c'è una finestra aperta. */
   function controllaPronto() {
-    if (pronto !== null || !corrente || document.hidden) return;
+    if (pronto !== null || !corrente || document.hidden || inPausa()) return;
     const w = document.getElementById('board-wrap');
     if (!w || w.inert || document.querySelector('dialog[open]')) return;
     pronto = azione = adesso();
@@ -276,6 +279,7 @@ LogicaLab.misure = (function () {
     let giu = null;
     document.addEventListener('pointerdown', function (e) {
       giu = null;
+      if (inPausa()) return;
       controllaPronto();
       azione = adesso();
       usato(e.pointerType === 'mouse' ? 'mouse' : 'tocco');
@@ -308,7 +312,7 @@ LogicaLab.misure = (function () {
       controllaPronto();
     }, 200);
     setInterval(function () {
-      if (pronto === null || document.hidden || document.querySelector('dialog[open]') || adesso() - azione > FERMO_MS) return;
+      if (pronto === null || document.hidden || inPausa() || document.querySelector('dialog[open]') || adesso() - azione > FERMO_MS) return;
       secondi++;
       if (secondi >= 5) salva();
     }, 1000);
