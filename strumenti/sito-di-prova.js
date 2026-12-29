@@ -1,11 +1,11 @@
 /* Sito di prova del nucleo, https://profped.github.io/ (procedura nel README):
 
-     node strumenti/sito-di-prova.js prepara   ../profped.github.io [ramo del nucleo, di solito main]
+     node strumenti/sito-di-prova.js prepara   ../profped.github.io [ramo del nucleo, di solito main] [suite=ramo …]
      node strumenti/sito-di-prova.js controlla ../profped.github.io [online]
      node strumenti/sito-di-prova.js svuota    ../profped.github.io
 
    Servono i repo logica-lab, labirinti, circuiti e suite-dashboard nella cartella accanto; per «controlla» anche Playwright.
-   prepara:   riempie la cartella con suite e dashboard (dal loro main su GitHub) e con il ramo del nucleo scelto (già caricato su GitHub).
+   prepara:   riempie la cartella con suite e dashboard (dal loro main su GitHub, o dal ramo indicato con «logica-lab=nome-del-ramo») e con il ramo del nucleo scelto (già caricato su GitHub).
               Nella copia, e solo lì, sostituisce gli indirizzi, aggiunge l'etichetta «PROVA» ed esclude le pagine dai motori di ricerca.
    controlla: apre tutte le pagine della cartella o, con «online», le stesse pagine pubblicate.
    svuota:    lascia una sola pagina, «Nessuna prova in corso».
@@ -17,9 +17,10 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
+const { SUITE, leggiRami, diversi } = require('./rami.js');
+
 const NUCLEO = path.resolve(__dirname, '..');
 const ACCANTO = path.dirname(NUCLEO);
-const SUITE = ['logica-lab', 'labirinti', 'circuiti', 'suite-dashboard'];
 const HOME = ['logica-lab/index.html', 'labirinti/index.html', 'circuiti/index.html'];
 const SITO_VERO = 'https://prof-pedrelli.github.io';
 const SITO_PROVA = 'https://profped.github.io';
@@ -120,12 +121,12 @@ function adatta(radice, testoEtichetta) {
   const rimasti = elenca(radice).filter(n => fs.readFileSync(path.join(radice, n)).includes('prof-pedrelli.github.io'));
   if (rimasti.length) fermati('indirizzi del sito vero rimasti in: ' + rimasti.join(', '));
 }
-function prepara(cartella, ramo) {
+function prepara(cartella, ramo, rami) {
   controllaCartella(cartella);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'sito-di-prova-'));
   process.on('exit', () => fs.rmSync(temp, { recursive: true, force: true }));
   const copia = path.join(temp, 'copia');
-  const commit = [['nucleo', ramo], ...SUITE.map(s => [s, 'main'])].map(([repo, r]) => {
+  const commit = [['nucleo', ramo], ...SUITE.map(s => [s, rami[s]])].map(([repo, r]) => {
     const dove = path.join(copia, repo);
     const c = estrai(repo, r, dove, temp);
     elenca(dove).filter(n => ESCLUSI.some(e => e.test(n))).forEach(n => fs.rmSync(path.join(dove, n)));
@@ -138,7 +139,7 @@ function prepara(cartella, ramo) {
   <ul>
 ${commit.map(c => `    <li>${c.repo}: ramo ${html(c.ramo)}, commit ${c.commit}</li>`).join('\n')}
   </ul>`));
-  adatta(copia, 'PROVA · ' + ramo + ' · ' + data({ weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + data({ hour: '2-digit', minute: '2-digit' }));
+  adatta(copia, 'PROVA · ' + [ramo, ...diversi(rami)].join(' · ') + ' · ' + data({ weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + data({ hour: '2-digit', minute: '2-digit' }));
   /* La cartella si svuota solo adesso: se qualcosa non va prima, resta com'era. */
   pulisci(cartella);
   fs.cpSync(copia, cartella, { recursive: true });
@@ -216,11 +217,14 @@ async function controlla(cartella, online) {
 }
 
 /* ---------- Avvio ---------- */
-const [compito, dove, extra] = process.argv.slice(2);
-if (!dove || !['prepara', 'controlla', 'svuota'].includes(compito) || (compito === 'controlla' && extra && extra !== 'online')) {
-  fermati('uso: node strumenti/sito-di-prova.js prepara|controlla|svuota <cartella del repo di prova> [ramo | online]');
+const [compito, dove, ...resto] = process.argv.slice(2);
+const extra = resto[0] && !resto[0].includes('=') ? resto.shift() : undefined;
+const letti = leggiRami(resto);
+if (letti.errore) fermati(letti.errore);
+if (!dove || (resto.length && compito !== 'prepara') || !['prepara', 'controlla', 'svuota'].includes(compito) || (compito === 'controlla' && extra && extra !== 'online')) {
+  fermati('uso: node strumenti/sito-di-prova.js prepara|controlla|svuota <cartella del repo di prova> [ramo | online] [suite=ramo …]');
 }
 const cartella = path.resolve(dove);
-if (compito === 'prepara') prepara(cartella, extra || 'main');
+if (compito === 'prepara') prepara(cartella, extra || 'main', letti.rami);
 else if (compito === 'svuota') svuota(cartella);
 else controlla(cartella, extra === 'online').catch(e => { console.error(e); process.exit(2); });

@@ -1,13 +1,16 @@
 /* Controlli da fare prima di unire una modifica del nucleo (procedura nel README):
 
-     node strumenti/prova.js
+     node strumenti/prova.js [suite=ramo …]
 
+   Con «logica-lab=nome-del-ramo» quella suite si prova con un suo ramo, già su GitHub, invece che con il main: serve quando nucleo e suite
+   cambiano insieme. I file del ramo si leggono da una copia temporanea: le cartelle delle suite non si toccano.
    Servono i repo logica-lab, labirinti, circuiti e suite-dashboard nella cartella accanto, aggiornati al loro main, e Playwright.
    La dashboard non è una suite, ma carica il nucleo: qui si controlla insieme a loro.
-   1. test di tutte le suite;
+   1. test del nucleo e di tutte le suite;
    2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori, e «Tutte le suite» c'è solo nelle loro home;
    3. mini-giro: una sessione iniziata (in Circuiti anche con una prova svolta) si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
-   4. elenco delle suite che usano i file cambiati, per REGISTRO.md.
+   4. giro tra due suite: ingresso con la chiave, una sessione in Logica Lab e una in Labirinti, «Concludi e cancella»;
+   5. elenco delle suite che usano i file cambiati, per REGISTRO.md.
    Le pagine si aprono al loro indirizzo vero, ma ogni file viene letto dal disco: i siti pubblicati non sono toccati.
    Esce con 0 se si può unire, 1 se qualcosa non va, 2 se i controlli non possono partire. */
 'use strict';
@@ -16,9 +19,10 @@ const os = require('os');
 const path = require('path');
 const { execFile, execFileSync } = require('child_process');
 
+const { SUITE, leggiRami, diversi } = require('./rami.js');
+
 const NUCLEO = path.resolve(__dirname, '..');
 const ACCANTO = path.dirname(NUCLEO);
-const SUITE = ['logica-lab', 'labirinti', 'circuiti', 'suite-dashboard'];
 const SITO = 'https://prof-pedrelli.github.io';
 /* Le pagine con il collegamento «Tutte le suite»: in tutte le altre non deve esserci. */
 const HOME = ['logica-lab/index.html', 'labirinti/index.html', 'circuiti/index.html'];
@@ -52,6 +56,28 @@ const GIRI = [
   { pagina: 'circuiti/apps/01-breadboard-trainer/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI, prova: PROVA_TRAINER },
   { pagina: 'circuiti/apps/02-breadboard-connector/index.html', prefissi: ['circuiti.', 'circuit_suite_'], inizia: CON_CIRCUITI, prova: PROVA_CONNECTOR }
 ];
+/* I gesti di una lezione con la chiave, in Logica Lab e in ogni suite che usa la lezione comune. */
+const ENTRA = [
+  ['aprire «Impostazioni»', p => p.click('#ll-open-settings')],
+  ['scrivere la chiave di lezione', async p => { await p.fill('#set-lezione', await p.evaluate(() => LogicaLab.lessonKey.build('2B'))); }],
+  ['premere «Entra nella lezione»', async p => {
+    await p.click('button:has-text("Entra nella lezione")');
+    await p.click('.ll-dialog button:has-text("Ho capito")');                     // dopo che la pagina si è ricaricata
+  }]
+];
+const CONCLUDI = [
+  ['premere «Concludi lezione»', p => p.click('button:has-text("Concludi lezione")')],
+  ...[2, 3, 4].map(n => ['passare al passo ' + n, async p => {
+    await p.click('.ll-dialog button:text-is("Avanti")');
+    await p.locator('.ll-dialog h3:has-text("Passo ' + n + '")').waitFor();
+  }]),
+  ['premere «Concludi e cancella»', async p => {
+    await p.click('button:has-text("Concludi e cancella")');
+    await p.locator('.ll-dialog:has-text("Lezione conclusa")').waitFor();         // dopo che la pagina si è ricaricata
+  }]
+];
+/* Le suite che lo dichiarano in suite.js (`lezioneComune`) condividono la lezione, salvata sotto `palestra.`. */
+const COMUNE = 'palestra.';
 const TIPI = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2'
@@ -76,12 +102,42 @@ async function inFila(lavori, quanti, esegui) {
 }
 
 /* ---------- Prima di partire ---------- */
+const letti = leggiRami(process.argv.slice(2));
+if (letti.errore) fermati(letti.errore + ' Uso: node strumenti/prova.js [suite=ramo …]');
+const RAMI = letti.rami;
+/* Dove si leggono i file: accanto, oppure in una copia temporanea se si prova il ramo di una suite. */
+let BANCO = ACCANTO;
+function preparaBanco(temp) {
+  if (!diversi(RAMI).length) return;
+  BANCO = path.join(temp, 'banco');
+  fs.mkdirSync(BANCO);
+  fs.symlinkSync(NUCLEO, path.join(BANCO, 'nucleo'), 'dir');
+  SUITE.forEach(s => {
+    const qui = path.join(BANCO, s);
+    if (RAMI[s] === 'main') fs.symlinkSync(path.join(ACCANTO, s), qui, 'dir');
+    else estrai(path.join(ACCANTO, s), 'origin/' + RAMI[s], qui, temp);
+  });
+}
+function estrai(repo, rif, dove, temp) {
+  const tar = path.join(temp, 'copia.tar');
+  git(repo, 'archive', '--format=tar', '-o', tar, rif);
+  fs.mkdirSync(dove, { recursive: true });
+  execFileSync('tar', ['-xf', tar, '-C', dove]);
+  fs.rmSync(tar);
+}
 function controllaRepo() {
   if (path.basename(NUCLEO) !== 'nucleo') fermati('la cartella deve chiamarsi «nucleo»: i test di Logica Lab leggono ../nucleo.');
   SUITE.forEach(s => {
     const repo = path.join(ACCANTO, s);
     if (!fs.existsSync(path.join(repo, '.git'))) fermati('manca il repo ' + s + ' nella cartella accanto.');
     git(repo, 'fetch', '--quiet', 'origin', 'main');
+    if (RAMI[s] !== 'main') {
+      git(repo, 'fetch', '--quiet', 'origin', '+refs/heads/' + RAMI[s] + ':refs/remotes/origin/' + RAMI[s]);
+      if (git(repo, 'merge-base', 'origin/' + RAMI[s], 'origin/main') !== git(repo, 'rev-parse', 'origin/main')) {
+        fermati('il ramo ' + RAMI[s] + ' di ' + s + ' non contiene l\'ultimo main: va aggiornato prima.');
+      }
+      return;
+    }
     if (git(repo, 'rev-parse', 'HEAD') !== git(repo, 'rev-parse', 'origin/main')) fermati(s + ' non è al suo main aggiornato.');
     if (git(repo, 'status', '--porcelain')) fermati(s + ' ha modifiche locali.');
   });
@@ -94,18 +150,20 @@ function controllaRepo() {
 /* ---------- 1. Test ---------- */
 async function eseguiTest() {
   const guai = [];
-  const file = SUITE.flatMap(s => {
-    const t = trova(path.join(ACCANTO, s), '.test.js');
+  const dove = s => (s === 'nucleo' ? NUCLEO : path.join(BANCO, s));
+  const chi = ['nucleo', ...SUITE];
+  const file = chi.flatMap(s => {
+    const t = trova(dove(s), '.test.js');
     if (!t.length) guai.push('nessun test trovato in ' + s);
     return t.map(f => ({ s, f }));
   });
   await inFila(file, Math.max(2, os.cpus().length - 1), ({ s, f }) => new Promise(fine => {
-    execFile(process.execPath, [f], { cwd: path.join(ACCANTO, s), maxBuffer: 1 << 26 }, (err, out, stderr) => {
-      if (err) guai.push(path.relative(ACCANTO, f) + '\n' + (out + stderr).split('\n').filter(r => r.trim() && !/^\s+at |^Node\.js/.test(r)).slice(-6).map(r => '      ' + r).join('\n'));
+    execFile(process.execPath, [f], { cwd: dove(s), maxBuffer: 1 << 26 }, (err, out, stderr) => {
+      if (err) guai.push(s + '/' + path.relative(dove(s), f) + '\n' + (out + stderr).split('\n').filter(r => r.trim() && !/^\s+at |^Node\.js/.test(r)).slice(-6).map(r => '      ' + r).join('\n'));
       fine();
     });
   }));
-  return { titolo: 'Test: ' + SUITE.map(s => s + ' ' + file.filter(x => x.s === s).length).join(', ') + ' file', guai };
+  return { titolo: 'Test: ' + chi.map(s => s + ' ' + file.filter(x => x.s === s).length).join(', ') + ' file', guai };
 }
 
 /* ---------- Pagine servite dal disco ---------- */
@@ -118,7 +176,7 @@ async function apriContesto(browser, stato) {
     const p = decodeURIComponent(url.pathname);
     const delNucleo = p.startsWith('/nucleo/');
     if (delNucleo) stato.usati.add(p.slice('/nucleo/'.length));
-    const file = delNucleo ? path.join(stato.nucleo, p.slice('/nucleo/'.length)) : path.join(ACCANTO, p);
+    const file = delNucleo ? path.join(stato.nucleo, p.slice('/nucleo/'.length)) : path.join(BANCO, p);
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
       stato.errori.push('file mancante: ' + p);
       return rotta.fulfill({ status: 404, body: '' });
@@ -139,10 +197,10 @@ const unaVolta = errori => [...new Set(errori)].slice(0, 4).join(' | ');
 /* ---------- 2. Apertura ---------- */
 async function apriPagine(browser, usatiDa) {
   const guai = [];
-  const pagine = SUITE.flatMap(s => trova(path.join(ACCANTO, s), '.html').map(f => ({ s, f })));
+  const pagine = SUITE.flatMap(s => trova(path.join(BANCO, s), '.html').map(f => ({ s, f })));
   await inFila(pagine, 4, async ({ s, f }) => {
     const stato = nuovoStato(NUCLEO);
-    const nome = path.relative(ACCANTO, f).split(path.sep).join('/');
+    const nome = path.relative(BANCO, f).split(path.sep).join('/');
     const { contesto, pagina } = await apriContesto(browser, stato);
     try {
       await pagina.goto(SITO + '/' + nome, { waitUntil: 'load' });
@@ -173,6 +231,7 @@ async function miniGiro(browser, cartellaMain) {
       inCorso: !!LogicaLab.session.summary(),
       prove: (LogicaLab.session.summary() || {}).total,
       chiavi: [...Object.keys(localStorage), ...Object.keys(sessionStorage)],
+      comune: !!(LogicaLab.suite || {}).lezioneComune,
       dove: Object.keys(localStorage).filter(k => LogicaLab.session.list().some(s => localStorage.getItem(k).includes(s.id)))
     }));
     try {
@@ -188,7 +247,7 @@ async function miniGiro(browser, cartellaMain) {
       else if (dopo.id.join() !== prima.id.join() || !dopo.inCorso) stato.errori.push('dopo aver ricaricato la sessione non c\'è più');
       else if (g.prova && prima.prove !== 1) stato.errori.push('la prova svolta non è contata nella sessione');
       else if (g.prova && dopo.prove !== 1) stato.errori.push('dopo aver ricaricato la prova svolta non c\'è più');
-      const estranee = [...new Set([...prima.chiavi, ...dopo.chiavi])].filter(k => !g.prefissi.some(x => k.startsWith(x)));
+      const estranee = [...new Set([...prima.chiavi, ...dopo.chiavi])].filter(k => ![...g.prefissi, ...(dopo.comune ? [COMUNE] : [])].some(x => k.startsWith(x)));
       if (estranee.length) stato.errori.push('salva fuori da «' + g.prefissi.join('» e «') + '»: ' + estranee.join(', '));
       if (!dopo.dove.length) stato.errori.push('la sessione non è salvata nel browser');
     } catch (e) { stato.errori.push('non riesco a ' + passo + ' (' + e.message.split('\n')[0] + ')'); }
@@ -198,7 +257,60 @@ async function miniGiro(browser, cartellaMain) {
   return { titolo: 'Mini-giro: ' + prove.length + ' prove', guai };
 }
 
-/* ---------- 4. Suite da ricontrollare ---------- */
+/* ---------- 4. Giro tra due suite ---------- */
+/* Una lezione con la chiave in Logica Lab, poi una sessione in Labirinti nella stessa scheda, poi «Concludi e cancella».
+   Finché le due suite non usano tutte e due la lezione comune, Labirinti resta fuori: la sua sessione non è della lezione e non si cancella.
+   Quando la usano, la sessione è della stessa lezione, si può concludere da una o dall'altra e si cancella tutto. */
+async function giroTraSuite(browser) {
+  const guai = [];
+  const [A, B] = GIRI;
+  const nome = g => g.pagina.split('/')[0];
+  async function giro(chiudi) {
+    const stato = nuovoStato(NUCLEO);
+    const { contesto, pagina } = await apriContesto(browser, stato);
+    let passo = '', insieme = false;
+    const vai = async g => { passo = 'aprire ' + nome(g); await pagina.goto(SITO + '/' + g.pagina, { waitUntil: 'load' }); };
+    const fai = async (g, gesti) => { for (const [n, gesto] of gesti) { passo = n + ' in ' + nome(g); await gesto(pagina); } };
+    const leggi = () => pagina.evaluate(() => ({
+      comune: !!(LogicaLab.suite || {}).lezioneComune,
+      lezione: LogicaLab.activity ? LogicaLab.activity.currentId() : null,
+      sessioni: LogicaLab.session.list().map(s => s.activity)
+    }));
+    const salvato = g => pagina.evaluate(pre => Object.keys(localStorage).filter(k => pre.some(x => k.startsWith(x)) && /\.(sessions\.v|game\.|progress\.)/.test(k) &&
+      !/^{("sessions":\[\],"last":null)?}$/.test(localStorage.getItem(k))), g.prefissi);
+    try {
+      const [regole, ...inizia] = CON_IL_NUCLEO;
+      await vai(A);
+      await fai(A, [regole, ...ENTRA, ...inizia]);
+      const a = await leggi();
+      if (!a.lezione || a.sessioni.join() !== a.lezione) stato.errori.push('in ' + nome(A) + ' la sessione non fa parte della lezione');
+      await vai(B);
+      await fai(B, CON_IL_NUCLEO);
+      const b = await leggi();
+      insieme = a.comune && b.comune;
+      if (b.sessioni.length !== 1) stato.errori.push('in ' + nome(B) + ' la sessione non è partita');
+      if (insieme && (b.lezione !== a.lezione || b.sessioni[0] !== a.lezione)) stato.errori.push('in ' + nome(B) + ' la lezione non continua');
+      if (!insieme && b.lezione === a.lezione) stato.errori.push('in ' + nome(B) + ' c\'è la lezione di ' + nome(A) + ', ma le due suite non la condividono');
+      const chi = insieme && chiudi === B ? B : A;
+      await vai(chi);
+      await fai(chi, CONCLUDI);
+      passo = 'leggere che cosa resta';
+      /* Noto: senza la lezione comune resta la partita iniziata prima della chiave (sotto il nome senza lezione). */
+      const restaA = (await salvato(A)).filter(k => a.comune || k !== 'logicalab.game.v1'), restaB = await salvato(B);
+      if (restaA.length) stato.errori.push('dopo «Concludi e cancella» restano dati di ' + nome(A) + ': ' + restaA.join(', '));
+      if (insieme && restaB.length) stato.errori.push('dopo «Concludi e cancella» restano dati di ' + nome(B) + ': ' + restaB.join(', '));
+      if (!insieme && !restaB.some(k => k.includes('.sessions.'))) stato.errori.push('«Concludi e cancella» ha tolto la sessione di ' + nome(B) + ', che non è della lezione');
+    } catch (e) { stato.errori.push('non riesco a ' + passo + ' (' + e.message.split('\n')[0] + ')'); }
+    await contesto.close();
+    if (stato.errori.length) guai.push('conclusa in ' + nome(insieme ? chiudi : A) + ': ' + unaVolta(stato.errori));
+    return insieme;
+  }
+  const insieme = await giro(A);
+  if (insieme) await giro(B);
+  return { titolo: 'Giro tra due suite: ' + nome(A) + ' e ' + nome(B) + (insieme ? ', con la lezione comune' : ', ognuna per conto suo'), guai };
+}
+
+/* ---------- 5. Suite da ricontrollare ---------- */
 function daRicontrollare(usatiDa) {
   const nuovi = git(NUCLEO, 'ls-files', '--others', '--exclude-standard', '--', 'v1', 'v2');
   const cambiati = (git(NUCLEO, 'diff', '--name-only', 'origin/main', '--', 'v1', 'v2') + '\n' + nuovi).split('\n').filter(Boolean);
@@ -217,13 +329,15 @@ function daRicontrollare(usatiDa) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nucleo-main-'));
   let browser;
   try {
-    git(NUCLEO, 'archive', '--format=tar', '-o', path.join(temp, 'main.tar'), 'origin/main');
-    execFileSync('tar', ['-xf', path.join(temp, 'main.tar'), '-C', temp]);
+    const nucleoMain = path.join(temp, 'main');
+    estrai(NUCLEO, 'origin/main', nucleoMain, temp);
+    preparaBanco(temp);
     browser = await chromium.launch();
     const usatiDa = Object.fromEntries(SUITE.map(s => [s, new Set()]));
+    if (diversi(RAMI).length) console.log('Con questi rami delle suite: ' + diversi(RAMI).join(', ') + '. Le altre sono al main.');
     console.log('Controlli in corso: circa due minuti.');
     /* Prima il browser, poi i test: insieme si rallentano e le attese del mini-giro potrebbero scadere. */
-    const esiti = [await apriPagine(browser, usatiDa), await miniGiro(browser, temp), await eseguiTest()];
+    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser)]), await eseguiTest()];
     esiti.forEach(e => {
       console.log((e.guai.length ? 'KO  ' : 'ok  ') + e.titolo);
       e.guai.sort().forEach(g => console.log('    - ' + g));
