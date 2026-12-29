@@ -14,10 +14,15 @@ Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano (ve
 
        node strumenti/prova.js
 
-   Lancia i test delle tre suite e della dashboard, apre tutte le loro pagine con il nucleo del ramo, controlla che «Tutte le suite» ci sia solo
+   Lancia i test del nucleo, delle tre suite e della dashboard, apre tutte le loro pagine con il nucleo del ramo, controlla che «Tutte le suite» ci sia solo
    nelle tre home, fa un mini-giro in un'app di Logica Lab, in una di Labirinti e nelle app 01 e 02 di Circuiti (inizia una sessione, in Circuiti svolge una prova, ricarica, controlla che
-   ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa) ed elenca le suite che usano i file cambiati.
+   ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa), un giro che attraversa Logica Lab e Labirinti dall'ingresso con la chiave a «Concludi e cancella», ed elenca le suite che usano i file cambiati.
    Serve Playwright. Dura circa due minuti. **Se l'esito non è «tutto a posto», o lo script non parte, non si unisce.**
+   Se nucleo e suite cambiano insieme, si può provare il ramo di una o più suite, già su GitHub e con il loro ultimo `main`; le altre restano al `main`:
+
+       node strumenti/prova.js logica-lab=nome-del-ramo labirinti=nome-del-ramo
+
+   Per unire una modifica del nucleo serve sempre anche l'esito senza rami: è quello che vale per le suite online.
 3. Una riga in [`REGISTRO.md`](REGISTRO.md). Dopo i controlli può cambiare solo quel file; se cambia altro, o se `main` va avanti, si rifanno.
 4. Unione con una pull request, solo con l'ok di prof, meglio fuori dall'orario di lezione.
 5. Dopo circa 10 minuti (i browser tengono i file per quel tempo) si apre online un'app per ogni suite segnata. Nel registro va solo se qualcosa non va.
@@ -57,6 +62,8 @@ Dalla cartella `nucleo`, un comando alla volta (al posto di `nome-del-ramo` il r
     git -C ../profped.github.io pull
     node strumenti/sito-di-prova.js prepara ../profped.github.io nome-del-ramo
     node strumenti/sito-di-prova.js controlla ../profped.github.io
+
+Per mostrare anche il ramo di una suite si aggiunge in fondo a «prepara», per esempio `logica-lab=nome-del-ramo`; l'etichetta «PROVA» lo riporta.
 
 Se l'esito è «Tutto a posto», e con l'ok di prof, si pubblica:
 
@@ -136,5 +143,5 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 - **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
 
-I test delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
+I test degli strumenti stanno in `strumenti/`; quelli delle parti comuni stanno per ora in Logica Lab (`shared/js/*.test.js`),
 che li esegue con questo repo clonato nella cartella accanto.
