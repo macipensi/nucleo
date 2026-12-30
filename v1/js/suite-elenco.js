@@ -7,7 +7,7 @@
   const SUITE = [
     { chiave: 'logicalab', sigla: 'LL', nome: 'Logica Lab', app: {
       'star-battle-errori': 'BE', 'star-battle-ultime-stelle': 'BU', 'hashi-errori': 'H1', 'hashi-errori-2-ponti': 'H2',
-      'hashi-apertura': 'H3', 'sudoku-errori': 'SE', 'sudoku-regioni': 'SR' } },
+      'hashi-apertura': 'H3', 'hashi-completamento': 'H4', 'sudoku-errori': 'SE', 'sudoku-regioni': 'SR' } },
     { chiave: 'labirinti', sigla: 'LA', nome: 'Labirinti', app: {
       'trova-la-strada': 'LS', 'la-strada-piu-corta': 'LC', 'guida-il-robot': 'LR', 'trova-gli-errori': 'LE',
       'dal-labirinto-alla-mappa': 'LM', 'costruisci-il-labirinto': 'LB' } },
