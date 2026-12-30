@@ -165,6 +165,22 @@ La durata è scritta solo lì. Serve `#board-wrap`: senza, `mostra()` parte subi
 - Sono fermi `.game-col` e `.side-panel`, tranne `.ses-details`, e i tasti ascoltati da tutta la pagina. Una seconda chiamata non fa nulla.
 - Codice, stato (`#status`) e messaggi non si vedono. Altri elementi che riguardano lo schema di prima si nascondono con `data-pausa="nascondi"`.
 
+## Comparsa dello schema nuovo
+`LogicaLab.comparsa({…})`, in `js/layout.js`: finita la pausa, lo schema appare in due passaggi, in dissolvenza e senza rotazione. Prima è neutro
+(la griglia o il riquadro vuoto), poi appaiono insieme gli elementi caratterizzanti. Durate (0,5 s + 0,5 s), colori neutri e suono sono scritti solo lì.
+Nessuna suite cambia finché non la chiama.
+
+    LogicaLab.comparsa({ elementi: '#board .star, #board .tag-letter', celle: '#board .cell', suono: true, dopo: () => { … } });
+
+- **Si chiama** subito dopo aver disegnato uno schema nuovo: dentro `mostra()` della pausa, dopo `misure.prova()`, o all'apertura della pagina, senza suono.
+  **Non** con «Ricomincia» né quando si riprende una partita.
+- **`elementi`**: selettore di ciò che appare nel secondo passaggio, anche fuori dallo schema (per esempio i pezzi da sistemare).
+- **`celle`**: selettore delle celle con colori o bordi propri, come le regioni: nel primo passaggio sono tutte uguali.
+- **`suono`**: una nota sola, all'arrivo degli elementi. Al clic, prima della pausa, serve `comparsa.svegliaSuono()`, altrimenti Safari la blocca.
+- **`effetti: false`** se l'utente li ha spenti nell'app. In quel caso, o con «Meno movimento», appare tutto subito e senza suono.
+- **`dopo`**: parte alla fine. Se la comparsa non c'è parte subito; se viene interrotta con `comparsa.ferma()` non parte.
+- Sono fermi gli stessi comandi della pausa. Alla fine il pulsante premuto riprende il focus. `misure.js` non conta la comparsa.
+
 ## Identità di una suite
 Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`, `chiaveFile`, `logo`, `esempio`), caricato prima di `settings.js`.
 `chiave` separa i salvataggi delle suite e non va cambiata.
