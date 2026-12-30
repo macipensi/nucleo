@@ -23,7 +23,7 @@ const { SUITE, leggiRami, diversi } = require('./rami.js');
 
 const NUCLEO = path.resolve(__dirname, '..');
 const ACCANTO = path.dirname(NUCLEO);
-const SITO = 'https://prof-pedrelli.github.io';
+const SITO = 'https://macipensi.github.io';
 /* Le pagine con il collegamento «Tutte le suite»: in tutte le altre non deve esserci. */
 const HOME = ['logica-lab/index.html', 'labirinti/index.html', 'circuiti/index.html'];
 const TUTTE_LE_SUITE = SITO + '/suite-dashboard/';

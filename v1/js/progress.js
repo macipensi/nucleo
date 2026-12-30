@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – progressi locali (localStorage), uguali per tutte le app.
    Scelta di design: si contano solo gli schemi esaminati e quelli riusciti.
    Niente timer, niente vite, niente penalità: l'obiettivo è allenarsi senza ansia. */

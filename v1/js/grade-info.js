@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – scheda del grado di difficoltà, uguale per tutte le app (come layout.js e level-hints.js:
    nessun codice nelle singole app).
    Convenzioni: <body data-app="id-dell-app">, selettore del grado #level (nelle voci solo il nome del grado:

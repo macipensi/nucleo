@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* La «lezione» sempre presente, vista da chi si allena, unica per tutte le suite.
    I dati stanno in activity.js; qui ci sono durata e proroga, avatar, e ciò che mostra la zona «Lezione».
    - Con o senza chiave è uguale. Senza chiave parte con la prima sessione, comunque nasca (start, record, setWho).

@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Il codice del resoconto di lezione (quello nel QR e in «Copia codice»).
    Formato documentato in docs/formato-resoconto.md: se cambia, cambia il numero di versione (LLR1 → LLR2).
    Contiene solo dati della lezione: mai nomi, titoli o testo scritto dagli studenti.

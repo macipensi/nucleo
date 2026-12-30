@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* «Concludi lezione», con o senza chiave di lezione: vale per tutte le suite che usano la stessa lezione.
    L'attività è tutta la lezione; concludere una sessione (session-ui.js) è un'altra cosa.
    - open(id): dialog [finestra] in quattro passi: 1. il percorso, sessione per sessione in ordine di tempo (niente punti né

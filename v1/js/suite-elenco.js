@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Le sigle di suite e app, usate nei codici LLR1 e LLD2 (docs/formato-resoconto.md, docs/formato-dati.md).
    Ogni app nuova ha qui la sua riga, prima di essere pubblicata. Una sigla ha due caratteri (lettere maiuscole o cifre), è diversa da tutte
    le altre, anche tra suite, e non si cambia più: i codici già raccolti la contengono. Anche gli id delle app non si ripetono tra suite.

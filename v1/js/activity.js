@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* La lezione, una sola per tutte le suite che la usano; nel codice comune si chiama «attività».
    - Le suite stanno allo stesso indirizzo: la lezione è in un archivio comune (chiave, orari, avatar), insieme all'elenco delle suite che la
      usano, con i nomi delle loro app. Sessioni, partite, progressi e tema restano sotto la chiave di ogni suite.

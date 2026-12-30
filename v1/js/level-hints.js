@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – livello suggerito, uguale per tutte le app (come layout.js: nessun codice nelle singole app).
    Convenzioni: <body data-app="id-dell-app">, selettore di livello #level, messaggi #feedback.
    1. Avviso gentile: se si sceglie un livello più alto di quello suggerito compare una nota accanto al

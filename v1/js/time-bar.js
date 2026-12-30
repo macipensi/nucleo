@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Barra di avanzamento dell'allenamento a minuti (parte comune delle suite).
    Uso: LogicaLab.timeBar.node(sum) restituisce la barra (sempre lo stesso elemento) da mettere nella scheda della sessione,
    oppure null se l'obiettivo non è a minuti. Serve solo LogicaLab.session (summary, goalStatus) e le regole .time-bar del CSS.

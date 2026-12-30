@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* La lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
    fascia (nome, con la chiave anche la classe e il segno di una chiave; giorno e orario), elenco delle sessioni, «Concludi lezione», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
    Nelle pagine senza la colonna della sessione «Concludi lezione» sta nell'intestazione.

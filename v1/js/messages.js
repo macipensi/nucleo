@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – la voce del «bot gentile»: tutti i testi dei suggerimenti in un solo posto.
    Due toni: 'guidata' (sessione con un obiettivo) e 'libera' (nessun vincolo). Parlano dello schema,
    mai dello studente; niente rosso, niente giudizi. Per cambiare voce basta cambiare questo file.

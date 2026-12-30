@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Home: ogni serie (gruppo di apps.js) è una fila orizzontale di tasselli quadrati.
    - L'ordine delle file è casuale: resta 2 ore sul dispositivo, poi si rimescola.
    - Nella fila l'ordine è quello di `livello`.
@@ -23,7 +23,7 @@
 
   /* «Tutte le suite»: prima del primo pulsante della testata, dove nelle app sta «Tutte le app».
      Indirizzo completo, perché una suite può stare anche su un altro sito. Senza testata o pulsante non si aggiunge. */
-  const TUTTE_LE_SUITE = 'https://prof-pedrelli.github.io/suite-dashboard/';
+  const TUTTE_LE_SUITE = 'https://macipensi.github.io/suite-dashboard/';
   const primoPulsante = document.querySelector('header button');
   if (primoPulsante && (LogicaLab.suite || {}).chiave !== 'dashboard') {
     const a = document.createElement('a');

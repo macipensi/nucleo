@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Scelta dell'avatar nella scheda «Il mio allenamento di oggi» (facoltativo).
    La scheda la crea session-ui.js: qui la si osserva e si aggiunge il blocco nella linguetta
    «Chi si allena», più le immagini nel riepilogo. Se cambiano gli id usati qui (#sc-pane-1, #sc-pane-4, #sc-ok,

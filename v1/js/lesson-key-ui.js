@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* La chiave di lezione sullo schermo: il riquadro in «Impostazioni», il rientro dopo una chiusura e la domanda
    «È tuo questo allenamento?». Le regole stanno in activity.js. Va caricato subito dopo activity.js. */
 (function () {

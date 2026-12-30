@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – finestra «Personalizza» (solo stile: niente accessibilità né difficoltà).
    È fatta a schede: per aggiungerne una si chiama
      LogicaLab.personalizza.aggiungiScheda({ id, titolo, crea, spiega })

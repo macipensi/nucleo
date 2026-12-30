@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Consegna dei dati di una lezione, con le prove di tutte le suite.
    «Copia i dati» mette negli appunti un testo compatto da incollare nel modulo del docente; l'app non invia nulla.
    Il formato è descritto in docs/formato-dati.md: se cambia, cambia il numero di versione. Si scrive LLD2; si legge anche LLD1,

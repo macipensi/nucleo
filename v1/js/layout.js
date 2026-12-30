@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – comportamenti del layout di gioco, uguali per tutte le app.
    1. «Come si usa» (le istruzioni in <details id="rules-details">): diventa un pulsante accanto al nome dell'app, che apre
       il dialog [finestra] comune (ui.js, da caricare prima): la frase introduttiva a sinistra, le istruzioni a destra; alla prima visita di ogni app si apre da sola, solo su schermi larghi.
