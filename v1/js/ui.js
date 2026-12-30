@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – piccoli componenti di interfaccia condivisi.
    I simboli dei due resoconti e il dialog [finestra] «Libro aperto», unico per tutte le suite. A sinistra la spiegazione, a destra il lavoro,
    in basso a destra i pulsanti. La misura è sempre la stessa (base.css, .ll-libro): se il contenuto è lungo, scorre dentro. */

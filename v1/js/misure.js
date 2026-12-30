@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Misure per migliorare le app, in un archivio comune alle suite che usano la stessa lezione.
    Si registra soltanto: l'app non cambia comportamento e chi si allena non vede niente.
    - Un riepilogo per prova, aggiornato mentre si lavora (così restano anche le prove lasciate a metà).

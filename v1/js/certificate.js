@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – resoconto di sessione (nel codice «certificate») e Traguardi, visualizzabile ed esportabile in PNG o PDF.
    Uso:  LogicaLab.certificate.open();                // resoconto della sessione in corso
          LogicaLab.certificate.open({ id });           // ... di una sessione qualsiasi (anche conclusa)

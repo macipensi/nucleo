@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – sessioni di allenamento (condivise da tutte le app).
    - Parole: la suite può dare un nome diverso all'unità contata con LogicaLab.lessico (vedi goalStatus); senza, «schema/schemi».
    - Una sessione parte da sola quando si conclude il primo schema (o si scrive il nome), oppure con start().

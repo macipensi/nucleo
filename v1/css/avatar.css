@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Lezione: avatar nella scheda della sessione. I PNG sono 124×124: mai oltre 60 px. */
 .av-block h3 { margin: 1.5rem 0 .5rem; }
 .av-img { display: block; width: 56px; height: 56px; border-radius: var(--radius-sm); }

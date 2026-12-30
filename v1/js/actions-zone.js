@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – fascia destra delle pagine di gioco: zona operativa (Annulla, Ricomincia, Fornisci aiuto) e zona di
    uscita (le risposte: «Zero errori», «N errori», «Cambia schema»; «Controlla lo schema» nelle app senza errori da
    segnare). Come layout.js e level-hints.js: nessun codice nelle singole app.

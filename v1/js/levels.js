@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – la scala dei gradi di difficoltà, uguale in tutte le app (e nelle altre suite).
    Passeggiata (id 'base'), Sfida ('intermedio') e Impresa ('avanzato') sono sempre libere: i gradi sono SUGGERITI, mai bloccati.
    Leggenda ('maestro') è l'unica fascia con un patto d'ingresso (vedi `maestroMancano`).

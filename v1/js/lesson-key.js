@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* La «chiave di lezione».
    Forma:  2B-K7M4P   (7 caratteri: il trattino, gli spazi e le maiuscole non contano)
      2B     classe: anno 1–3 e sezione A–Z

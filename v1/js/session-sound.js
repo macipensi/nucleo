@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* LogicaLab – suoni leggeri della sessione (inizio, pausa, ripresa, conclusione).
 
    Regole (decise con l'insegnante):

@@ -22,7 +22,7 @@ const { SUITE, leggiRami, diversi } = require('./rami.js');
 const NUCLEO = path.resolve(__dirname, '..');
 const ACCANTO = path.dirname(NUCLEO);
 const HOME = ['logica-lab/index.html', 'labirinti/index.html', 'circuiti/index.html'];
-const SITO_VERO = 'https://prof-pedrelli.github.io';
+const SITO_VERO = 'https://macipensi.github.io';
 const SITO_PROVA = 'https://profped.github.io';
 const REPO_PROVA = /[/:]profped\/profped\.github\.io(\.git)?$/;
 /* Documenti, test e strumenti: alle pagine non servono. */
@@ -118,7 +118,7 @@ function adatta(radice, testoEtichetta) {
     }
     if (dopo !== prima) fs.writeFileSync(file, dopo);
   });
-  const rimasti = elenca(radice).filter(n => fs.readFileSync(path.join(radice, n)).includes('prof-pedrelli.github.io'));
+  const rimasti = elenca(radice).filter(n => fs.readFileSync(path.join(radice, n)).includes('macipensi.github.io'));
   if (rimasti.length) fermati('indirizzi del sito vero rimasti in: ' + rimasti.join(', '));
 }
 function prepara(cartella, ramo, rami) {

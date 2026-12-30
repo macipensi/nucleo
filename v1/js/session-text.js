@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – i testi della scheda «Il mio allenamento di oggi» (shared/js/session-ui.js).
    Tutti i testi stanno qui, in due voci: `uno` (si dà del «tu», un solo studente) e `coppia` (si dà del «voi»).
    Per cambiare una frase basta cambiarla qui: non serve toccare il resto del codice.

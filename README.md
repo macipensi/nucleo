@@ -1,7 +1,7 @@
 # Nucleo
 
 Le parti comuni delle suite di webapp (testata, sessioni, resoconto di sessione, «Personalizza», «Come si usa», impostazioni, temi, caratteri).
-Si caricano da `https://prof-pedrelli.github.io/nucleo/v1/` e non si copiano (vedi [Chi lo usa](#chi-lo-usa)).
+Si caricano da `https://macipensi.github.io/nucleo/v1/` e non si copiano (vedi [Chi lo usa](#chi-lo-usa)).
 
 ## Regole
 - Le parti comuni si cambiano **solo qui**, mai nelle suite.

@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – interfaccia delle sessioni di allenamento (condivisa da tutte le app).
    - Avviso nella scheda della sessione (a sinistra): propone di riprendere la sessione in pausa e annuncia
      l'obiettivo raggiunto (da lì si conclude). Senza sessione nessun avviso: l'invito a iniziarne una è nella scheda stessa.

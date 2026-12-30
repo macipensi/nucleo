@@ -1,4 +1,4 @@
-/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo prof-pedrelli/nucleo. */
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* Logica Lab – header e footer condivisi.
    Uso: nel <body> si mette data-root (percorso relativo alla radice del sito)
    e, nelle pagine delle app, data-app con l'id dell'app.
