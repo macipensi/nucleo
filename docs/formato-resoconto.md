@@ -28,7 +28,7 @@ L'ID della sessione è scritto in maiuscolo; l'originale è tutto minuscolo (`mi
 
 | Parte | Valori |
 |---|---|
-| APP | Logica Lab: `BE` star-battle-errori · `BU` star-battle-ultime-stelle · `H1` hashi-errori · `H2` hashi-errori-2-ponti · `H3` hashi-apertura · `SE` sudoku-errori · `SR` sudoku-regioni. Labirinti: `LS` trova-la-strada · `LC` la-strada-piu-corta · `LR` guida-il-robot · `LE` trova-gli-errori · `LM` dal-labirinto-alla-mappa · `LB` costruisci-il-labirinto. Circuiti: `CT` trainer · `CC` connector. `XX` sconosciuta. L'elenco che fa fede è `v1/js/suite-elenco.js` |
+| APP | Logica Lab: `BE` star-battle-errori · `BU` star-battle-ultime-stelle · `H1` hashi-errori · `H2` hashi-errori-2-ponti · `H3` hashi-apertura · `H4` hashi-completamento · `SE` sudoku-errori · `SR` sudoku-regioni. Labirinti: `LS` trova-la-strada · `LC` la-strada-piu-corta · `LR` guida-il-robot · `LE` trova-gli-errori · `LM` dal-labirinto-alla-mappa · `LB` costruisci-il-labirinto. Circuiti: `CT` trainer · `CC` connector. `XX` sconosciuta. L'elenco che fa fede è `v1/js/suite-elenco.js` |
 | GRADO | `1` Passeggiata · `2` Sfida · `3` Impresa · `4` Leggenda · `0` sconosciuto |
 | ESITO | `R` risolta · `N` conclusa e non risolta · `L` lasciata a metà (cambiata dopo almeno una mossa) |
 | ERRORI | risposte sbagliate («Zero errori», «N errori», «Controlla lo schema»); `-` se non registrate |
