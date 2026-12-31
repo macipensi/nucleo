@@ -5,6 +5,7 @@
       selettore. Una sola volta per sessione e per fascia. Il livello scelto parte comunque.
       Solo se è lo studente a cambiare la casella: se il cambio parte da un pulsante dell'app (il suggerimento del punto 2,
       la fine di un grado in Circuiti) non compare, altrimenti l'app sconsiglierebbe ciò che ha appena proposto.
+      Se la casella è sostituita da pulsanti dell'app, il loro «change» porta detail.daUtente = true e vale come scelta dello studente.
    2. Suggerimento a fine schema: se gli ultimi schemi sono andati bene (o male) compare, sotto il messaggio,
       l'invito a provare un livello più alto (o più facile), con un pulsante. Decide sempre lo studente.
    3. Leggenda (internamente «maestro»): è l'unico grado che si apre con un patto (vedi levels.js). Se mancano i
@@ -89,7 +90,7 @@
       return;
     }
     prev = sel.value;
-    if (!e.isTrusted) return;                               // cambio lanciato da codice: niente avviso, e non conta come già dato
+    if (!e.isTrusted && !(e.detail && e.detail.daUtente)) return;                               // cambio lanciato da codice: niente avviso, e non conta come già dato
     const c = S.levelCheck(appId, sel.value);
     if (!c.forzato || !c.fascia || !c.suggerita) return;
     const k = sessioneId() + '|' + appId + '|' + c.fascia;
