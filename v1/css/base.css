@@ -339,6 +339,7 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
 .col-riga { display: flex; flex-wrap: wrap; gap: .5rem; }
 .col-riga > * { flex: 1 1 8.5rem; }
 .col-stato .status-line { text-align: left; }
+.col-aiuti #feedback { margin-top: 0; }
 /* I tre comandi: in meno spazio, simbolo sopra e parola sotto; a capo con il testo grande. Restano in vista se la colonna scorre. */
 .col-nuova > .col-tre { position: sticky; bottom: -.75rem; z-index: 1; background: var(--surface); padding-bottom: .25rem; }
 .col-tre .col-riga > .btn { flex: 1 1 5.5em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;

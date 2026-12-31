@@ -181,6 +181,27 @@ Nessuna suite cambia finché non la chiama.
 - **`dopo`**: parte alla fine. Se la comparsa non c'è parte subito; se viene interrotta con `comparsa.ferma()` non parte.
 - Sono fermi gli stessi comandi della pausa. Alla fine il pulsante premuto riprende il focus. `misure.js` non conta la comparsa.
 
+## Colonna di destra: nuovo ordine
+In `js/actions-zone.js`, spento finché una suite non scrive `colonna: true` in `suite.js`. Vale sopra gli 860 px: sul telefono non cambia nulla.
+Dall'alto, con una righina tra un gruppo e l'altro:
+1. le risposte dello studente (e il tastierino `#fix-pane`);
+2. lo stato e il lavoro (`#status`, programma, strade, pezzi);
+3. Annulla, Ricomincia, Fornisci aiuto in una riga, con aiuti, messaggi ed esiti subito sotto;
+4. Mostra la soluzione e Cambia schema, affiancati.
+
+Se la colonna non sta nella finestra scorre, e i tre pulsanti restano in vista in basso. La frase `#side-empty` non si vede.
+
+**Come la adotta una suite**, nel suo progetto:
+- `colonna: true` in `shared/js/suite.js`;
+- `data-colonna="decisione"` sui pulsanti che decidono e stanno fuori dalla colonna (per esempio «Avvia», «Isole non collegate»);
+  `#btn-none` e `#btn-check` salgono da soli;
+- `data-colonna="stato"` su ciò che va nel secondo gruppo (per esempio il programma, «★ Stella», i pezzi). `#status`, `#fix-pane`,
+  Annulla, Ricomincia, Fornisci aiuto, `#pane-msg`, Mostra la soluzione e Cambia schema salgono da soli.
+
+Il nucleo sposta gli elementi veri (id e ascoltatori restano) e sul telefono li rimette dov'erano. Attenzione:
+- si segna l'elemento che l'app nasconde o svuota, non un suo pezzo: fuori dal suo contenitore non lo nasconde più nessuno;
+- fuori da `.game-col` non valgono più gli stili né i tasti ascoltati lì (in Labirinti, la tastiera di «Guida il robot»).
+
 ## Identità di una suite
 Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`, `chiaveFile`, `logo`, `esempio`), caricato prima di `settings.js`.
 `chiave` separa i salvataggi delle suite e non va cambiata.

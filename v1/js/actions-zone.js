@@ -208,7 +208,14 @@
       const f = document.getElementById('feedback');
       if (!nuova || !f || f.hidden) return;
       const sotto = f.getBoundingClientRect().bottom - pannello.getBoundingClientRect().bottom;
-      if (sotto > 0) pannello.scrollTop += Math.ceil(sotto) + 8;
+      if (sotto <= 0) return;
+      /* Mai oltre il punto in cui i tre pulsanti arrivano in cima: con il testo grande un messaggio lungo li porterebbe via. */
+      /* Tenuta in basso, la riga non dice dove sta davvero: per misurarla si rimette un attimo al suo posto. */
+      const tre = pannello.querySelector('.col-tre');
+      tre.style.position = 'static';
+      const spazio = tre.getBoundingClientRect().top - pannello.getBoundingClientRect().top - 1;
+      tre.style.position = '';
+      pannello.scrollTop += Math.max(0, Math.min(Math.ceil(sotto) + 8, Math.floor(spazio)));
     }
 
     function avvia() {
@@ -218,6 +225,7 @@
       window.addEventListener('resize', misura);
       window.addEventListener('scroll', misura, { passive: true });
       window.addEventListener('load', misura);
+      if ('ResizeObserver' in window) new ResizeObserver(misura).observe(document.body);    // per esempio testo ingrandito dalle impostazioni
       const f = document.getElementById('feedback');
       let toccato = false;
       ['pointerdown', 'keydown'].forEach(function (ev) {
