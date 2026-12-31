@@ -327,6 +327,26 @@ details.rules ul { margin: .5rem 0 0; padding-left: 1.2rem; }
   background: var(--surface-2); border-left: 4px solid var(--control-line); border-radius: var(--radius-sm); }
 .zone-note[hidden] { display: none; }
 
+/* Nuovo ordine della colonna di destra (actions-zone.js, `colonna: true` in suite.js). La classe c'è solo sopra gli 860 px. */
+.side-panel.col-nuova { max-height: var(--dx-alto, calc(100vh - 2rem)); }
+.col-nuova > * + * { margin-top: .5rem; }
+.col-nuova > .zone:not(:has(button:not([hidden]))), .col-nuova #side-empty { display: none; }
+.col-blocco:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+.col-blocco:has(> :not([hidden]):not(:empty)) ~ .col-blocco:not(.col-aiuti) { border-top: 2px solid var(--line); padding-top: .5rem; }
+.col-blocco > * { margin: 0; }
+.col-blocco > * + * { margin-top: .5rem; }
+.col-riga:empty { display: none; }
+.col-riga { display: flex; flex-wrap: wrap; gap: .5rem; }
+.col-riga > * { flex: 1 1 8.5rem; }
+.col-stato .status-line { text-align: left; }
+.col-aiuti #feedback { margin-top: 0; }
+/* I tre comandi: in meno spazio, simbolo sopra e parola sotto; a capo con il testo grande. Restano in vista se la colonna scorre. */
+.col-nuova > .col-tre { position: sticky; bottom: -.75rem; z-index: 1; background: var(--surface); padding-bottom: .25rem; }
+.col-tre .col-riga > .btn { flex: 1 1 5.5em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+  padding: .35rem .2rem; font-size: .9rem; line-height: 1.2; }
+.col-tre .col-riga > .btn--ghost:not(.btn--unavailable) { border: 1px solid var(--line); }
+.col-uscite .col-riga > .btn { flex: 1 1 8.5em; width: auto; padding: .4rem .15rem; font-size: .85rem; line-height: 1.2; }
+
 /* Schema mostrato come soluzione dell'app (shared/js/actions-zone.js): cornice tratteggiata nel colore della sessione e
    un'etichetta «Soluzione». Distingue la soluzione dell'app da qualunque schema lavorato dall'utente. */
 .board-wrap.is-solution { position: relative; margin: .3rem 0 .6rem; }

@@ -107,6 +107,7 @@
     if (altri.length) t += ' Puoi usare: ' + unisci(altri) + '.';
     if (!nota) return;
     nota.textContent = t;
+    if (nuova) b.parentNode.insertAdjacentElement('afterend', nota);    // nel nuovo ordine sta accanto al pulsante premuto
     nota.hidden = false;
     if (timer) clearTimeout(timer);
     timer = setTimeout(nascondiNota, 9000);
@@ -120,6 +121,123 @@
     nota.setAttribute('aria-live', 'polite');
     nota.hidden = true;
     uscita.parentNode.insertBefore(nota, uscita.nextSibling);
+  }
+
+  /* ---------- 4) Nuovo ordine della colonna di destra ----------
+     Si accende per suite con `colonna: true` in suite.js, e vale sopra gli 860 px; sotto (telefono) tutto resta com'è.
+     Dall'alto: risposte dello studente; stato e lavoro; Annulla, Ricomincia, Fornisci aiuto in una riga; aiuti e messaggi;
+     Mostra la soluzione e Cambia schema. Le app non cambiano: i pulsanti già nella colonna li sposta il nucleo, insieme a #status
+     e #fix-pane. Il resto lo indica la suite con data-colonna="decisione" (un pulsante che decide) o data-colonna="stato".
+     Si spostano gli elementi veri, così restano id, ascoltatori e ordine di lettura; un segnaposto ricorda da dove vengono.
+     Attenzione, nelle suite: fuori da .game-col non valgono più i suoi stili e i tasti ascoltati lì. */
+  const pannello = document.querySelector('.side-panel');
+  let nuova = false;
+  if (pannello && L.suite && L.suite.colonna) colonna();
+
+  function colonna() {
+    const largo = window.matchMedia('(min-width: 861px)');
+    let spostati = [], blocchiCol = [];
+
+    function el(classe, etichetta) {
+      const e = document.createElement('div');
+      e.className = classe;
+      if (etichetta) { e.setAttribute('role', 'group'); e.setAttribute('aria-label', etichetta); }
+      return e;
+    }
+    function sposta(e, dove) {
+      if (!e) return;
+      const segno = document.createComment('colonna');
+      e.parentNode.insertBefore(segno, e);
+      dove.appendChild(e);
+      spostati.push({ e: e, segno: segno, dove: dove });
+    }
+    function tutti(sel) { return Array.from(document.querySelectorAll(sel)); }
+
+    function monta() {
+      const decisioni = el('col-blocco col-decisioni'), risposte = el('col-riga', 'Risposte');
+      const stato = el('col-blocco col-stato'), tre = el('col-blocco col-tre'), comandi = el('col-riga', 'Comandi');
+      const aiuti = el('col-blocco col-aiuti'), uscite = el('col-blocco col-uscite'), uscita = el('col-riga', 'Uscita dallo schema');
+
+      tutti('[data-colonna="decisione"], #btn-none, #btn-check').forEach(function (e) { sposta(e, risposte); });
+      decisioni.appendChild(risposte);
+      sposta(document.getElementById('fix-pane'), decisioni);
+      tutti('#status, [data-colonna="stato"]').forEach(function (e) { sposta(e, stato); });
+      ['btn-undo', 'btn-restart', 'btn-hint'].forEach(function (id) { sposta(document.getElementById(id), comandi); });
+      tre.appendChild(comandi);
+      sposta(document.getElementById('pane-msg'), aiuti);
+      ['btn-reveal', 'btn-new'].forEach(function (id) { sposta(document.getElementById(id), uscita); });
+      uscite.appendChild(uscita);
+
+      blocchiCol = [decisioni, stato, tre, aiuti, uscite];
+      const ses = pannello.querySelector(':scope > .ses-details');
+      blocchiCol.forEach(function (b) { pannello.insertBefore(b, ses); });
+      pannello.classList.add('col-nuova');
+      nuova = true;
+      misura();
+    }
+
+    function smonta() {
+      spostati.reverse().forEach(function (s) {
+        /* Se intanto l'app ha spostato l'elemento altrove, lo si lascia dov'è. */
+        if (s.dove.contains(s.e)) s.segno.parentNode.insertBefore(s.e, s.segno);
+        s.segno.remove();
+      });
+      spostati = [];
+      if (nota) { nota.hidden = true; const z = pannello.querySelector('.zone-exit'); if (z) z.insertAdjacentElement('afterend', nota); }
+      blocchiCol.forEach(function (b) { b.remove(); });
+      pannello.classList.remove('col-nuova');
+      pannello.style.removeProperty('--dx-alto');
+      nuova = false;
+    }
+
+    function sistema() {
+      if (largo.matches === nuova) return;
+      const attivo = document.activeElement;
+      if (largo.matches) monta(); else smonta();
+      if (attivo && attivo !== document.body && document.activeElement !== attivo && attivo.isConnected) attivo.focus({ preventScroll: true });
+    }
+
+    /* Alta fino in fondo alla finestra, anche prima che si fermi in alto: così i tre pulsanti restano in vista. */
+    function misura() {
+      if (!nuova) return;
+      const alto = window.innerHeight - Math.max(16, pannello.getBoundingClientRect().top) - 16;
+      pannello.style.setProperty('--dx-alto', Math.max(320, Math.round(alto)) + 'px');
+    }
+    /* Se la colonna scorre, un aiuto o un esito nuovo può restare sotto i tre pulsanti: la si scorre quanto basta. */
+    function mostraMessaggio() {
+      const f = document.getElementById('feedback');
+      if (!nuova || !f || f.hidden) return;
+      const sotto = f.getBoundingClientRect().bottom - pannello.getBoundingClientRect().bottom;
+      if (sotto <= 0) return;
+      /* Mai oltre il punto in cui i tre pulsanti arrivano in cima: con il testo grande un messaggio lungo li porterebbe via. */
+      /* Tenuta in basso, la riga non dice dove sta davvero: per misurarla si rimette un attimo al suo posto. */
+      const tre = pannello.querySelector('.col-tre');
+      tre.style.position = 'static';
+      const spazio = tre.getBoundingClientRect().top - pannello.getBoundingClientRect().top - 1;
+      tre.style.position = '';
+      pannello.scrollTop += Math.max(0, Math.min(Math.ceil(sotto) + 8, Math.floor(spazio)));
+    }
+
+    function avvia() {
+      /* Dopo gli script dell'app, che possono spostare qualcosa anche loro (per esempio i pezzi del Sudoku delle regioni). */
+      sistema();
+      largo.addEventListener('change', function () { setTimeout(sistema, 0); });
+      window.addEventListener('resize', misura);
+      window.addEventListener('scroll', misura, { passive: true });
+      window.addEventListener('load', misura);
+      if ('ResizeObserver' in window) new ResizeObserver(misura).observe(document.body);    // per esempio testo ingrandito dalle impostazioni
+      const f = document.getElementById('feedback');
+      let toccato = false;
+      ['pointerdown', 'keydown'].forEach(function (ev) {
+        window.addEventListener(ev, function () { toccato = true; }, { once: true, capture: true });
+      });
+      if (f && 'MutationObserver' in window) {
+        new MutationObserver(function () { if (toccato) mostraMessaggio(); })
+          .observe(f, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true, characterData: true });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avvia);
+    else avvia();
   }
 
   let inAiuto = false;         // vero solo durante il clic su «Fornisci aiuto» (l'app salva subito, nello stesso clic)
