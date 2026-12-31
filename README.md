@@ -128,7 +128,7 @@ I simboli sono in `js/ui.js`: `LogicaLab.ui.simbolo('sessione')` o `simbolo('lez
 
 ## Lezione comune
 Una sola lezione per tutte le suite che la usano: una chiave, un avatar, una chiusura, un resoconto.
-La usano Logica Lab (dalla suite 1.64.0) e Labirinti, dal 29 dicembre 2026; Circuiti non ancora.
+La usano Logica Lab (dalla suite 1.64.0) e Labirinti, dal 29 dicembre 2026, e Circuiti (home e app 01 e 02), dal 30.
 
 - **File**, in `v1/js/`: `suite-elenco.js` (sigle), `lesson-key.js` (chiave), `activity.js` (apertura, rientro, scadenza, cancellazione), `lesson-key-ui.js`,
   `default-lesson.js` e `default-lesson-ui.js` (durata e zona «Lezione»), `avatar.js`, `activity-code.js` (`LLR1`), `activity-report.js` («Concludi la lezione»),
@@ -187,9 +187,9 @@ Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`
 
 ## Chi lo usa
 - **Logica Lab e Labirinti:** caricano da qui tutte le parti comuni.
-- **Lezione comune:** Logica Lab e Labirinti; Circuiti non ancora.
+- **Lezione comune:** Logica Lab, Labirinti e Circuiti (home e app 01 e 02).
 - **Circuiti:** carica da qui la home, `ui.js`, `settings.js`, «Personalizza» e i fogli di stile `base.css`, `temi-suite.css` e `themes.css` in tutte le pagine;
-  nelle app 01 e 02 anche testata, «Come si usa», gradi, messaggi, sessione (colonna, dialog [finestre], suoni) e resoconto di sessione. Restano suoi, tra l'altro,
+  nelle app 01 e 02 anche testata, «Come si usa», gradi, messaggi, sessione (colonna, dialog [finestre], suoni) e resoconto di sessione; nella home e nelle app 01 e 02 anche la lezione comune. Restano suoi, tra l'altro,
   il guscio delle app (`suite-shell.js`) e la breadboard.
 - **Dashboard** (`suite-dashboard`, la pagina per scegliere tra le suite, a cui porta «Tutte le suite»; non è una suite): carica da qui la home, `settings.js` e i fogli di stile
   `base.css`, `temi-suite.css` e `themes.css`.
