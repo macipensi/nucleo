@@ -10,7 +10,8 @@
    2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori, e «Tutte le suite» c'è solo nelle loro home;
    3. mini-giro: una sessione iniziata (in Circuiti anche con una prova svolta) si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
    4. giro tra due suite: ingresso con la chiave, una sessione in Logica Lab e una in Labirinti, «Concludi e cancella»;
-      e con ?demo nell'indirizzo i dati salvati non cambiano; «Concludi lezione» a schede, acceso per prova, si apre e cancella;
+      e con ?demo nell'indirizzo i dati salvati non cambiano; in ogni suite «Concludi lezione» mostra il dialog voluto da suite.js, a passi o a schede,
+      si apre e cancella (dove le schede sono spente si prova anche accendendole);
    5. elenco delle suite che usano i file cambiati, per REGISTRO.md.
    Le pagine si aprono al loro indirizzo vero, ma ogni file viene letto dal disco: i siti pubblicati non sono toccati.
    Esce con 0 se si può unire, 1 se qualcosa non va, 2 se i controlli non possono partire. */
@@ -58,12 +59,24 @@ const ENTRA = [
     await p.click('.ll-dialog button:has-text("Ho capito")');                     // dopo che la pagina si è ricaricata
   }]
 ];
+/* Concludere la lezione. Il dialog è a quattro passi oppure a schede: quale dei due deve comparire lo dice `concludiSchede` in suite.js
+   della suite della pagina aperta, e qui si controlla che compaia proprio quello. */
+const SCHEDA_CONFERMA = '#conc-scheda-conferma';
 const CONCLUDI = [
   ['premere «Concludi lezione»', p => p.click('button:has-text("Concludi lezione")')],
-  ...[2, 3, 4].map(n => ['passare al passo ' + n, async p => {
-    await p.click('.ll-dialog button:text-is("Avanti")');
-    await p.locator('.ll-dialog h3:has-text("Passo ' + n + '")').waitFor();
-  }]),
+  ['riconoscere il dialog di «Concludi lezione»', async p => {
+    await p.locator(SCHEDA_CONFERMA + ', .ll-dialog h3:has-text("Passo 1")').first().waitFor();
+    const attese = await p.evaluate(() => !!LogicaLab.suite.concludiSchede), viste = await p.locator(SCHEDA_CONFERMA).count() > 0;
+    const nome = schede => (schede ? 'a schede' : 'a passi');
+    if (viste !== attese) throw new Error('atteso il dialog ' + nome(attese) + ' (suite.js), compare quello ' + nome(viste));
+  }],
+  ['arrivare a «Concludi e cancella»', async p => {
+    if (await p.locator(SCHEDA_CONFERMA).count()) return p.click(SCHEDA_CONFERMA);
+    for (const n of [2, 3, 4]) {
+      await p.click('.ll-dialog button:text-is("Avanti")');
+      await p.locator('.ll-dialog h3:has-text("Passo ' + n + '")').waitFor();
+    }
+  }],
   ['premere «Concludi e cancella»', async p => {
     await p.click('button:has-text("Concludi e cancella")');
     await p.locator('.ll-dialog:has-text("Lezione conclusa")').waitFor();         // dopo che la pagina si è ricaricata
@@ -313,36 +326,44 @@ async function giroTraSuite(browser) {
   return { titolo: 'Giro tra due suite: ' + nome(A) + ' e ' + nome(B) + (insieme ? ', con la lezione comune' : ', ognuna per conto suo'), guai };
 }
 
-/* ---------- «Concludi lezione» a schede ---------- */
-/* Lo accende ogni suite in suite.js (`concludiSchede: true`): qui si accende per finta in Logica Lab e in Labirinti, si apre ogni scheda,
-   si guarda che il resoconto sia largo 1200 px e che «Concludi e cancella» tolga le sessioni. */
-async function giroSchede(browser) {
-  const guai = [];
-  for (const g of GIRI.slice(0, 2)) {
-    const stato = Object.assign(nuovoStato(NUCLEO), { schede: true });
+/* ---------- «Concludi lezione» in ogni suite ---------- */
+/* Una lezione con la chiave e una sessione, poi «Concludi e cancella» con il dialog che la suite ha davvero. Se è a schede si apre ogni scheda
+   e si guarda che il resoconto sia largo 1200 px. Dove le schede sono spente si rifà anche accendendole per finta. */
+async function giroConcludi(browser) {
+  const guai = [], provati = [];
+  async function giro(g, accese) {
+    const suite = g.pagina.split('/')[0];
+    const stato = Object.assign(nuovoStato(NUCLEO), { schede: accese });
     const { contesto, pagina } = await apriContesto(browser, stato);
-    let passo = 'aprire la pagina';
+    let passo = 'aprire la pagina', schede = accese;
+    const fai = async gesti => { for (const [n, gesto] of gesti) { passo = n; await gesto(pagina); } };
     const striscia = async () => { if (await pagina.locator('.conc-striscia').evaluate(c => c.width) !== 1200) stato.errori.push('il resoconto non è largo 1200 px'); };
     try {
       await pagina.goto(SITO + '/' + g.pagina, { waitUntil: 'load' });
-      const [regole, ...inizia] = CON_IL_NUCLEO;
-      for (const [n, gesto] of [regole, ...ENTRA, ...inizia, CONCLUDI[0]]) { passo = n; await gesto(pagina); }
-      passo = 'guardare la scheda «Sessioni»';
-      await striscia();
-      for (const scheda of ['lezione', 'dati', 'conferma']) {
-        passo = 'aprire la scheda «' + scheda + '»';
-        await pagina.click('#conc-scheda-' + scheda);
-        if (scheda === 'lezione') await striscia();
+      const [regole, ...inizia] = CON_IL_NUCLEO, [premi, riconosci, ...chiudi] = CONCLUDI;
+      await fai([regole, ...ENTRA, ...inizia, ...(g.prova || [])]);
+      if (!await pagina.evaluate(() => LogicaLab.session.list().length)) stato.errori.push('la sessione non è partita');
+      schede = await pagina.evaluate(() => !!LogicaLab.suite.concludiSchede);
+      provati.push(suite + (accese ? ' a schede accese per prova' : schede ? ' a schede' : ' a passi'));
+      await fai([premi, riconosci]);
+      if (schede) {
+        passo = 'guardare la scheda «Sessioni»';
+        await striscia();
+        for (const scheda of ['lezione', 'dati', 'conferma']) {
+          passo = 'aprire la scheda «' + scheda + '»';
+          await pagina.click('#conc-scheda-' + scheda);
+          if (scheda === 'lezione') await striscia();
+        }
       }
-      const [n, gesto] = CONCLUDI[CONCLUDI.length - 1];
-      passo = n;
-      await gesto(pagina);
+      await fai(chiudi);
       if (await pagina.evaluate(() => LogicaLab.session.list().length)) stato.errori.push('dopo «Concludi e cancella» la sessione resta');
     } catch (e) { stato.errori.push('non riesco a ' + passo + ' (' + e.message.split('\n')[0] + ')'); }
     await contesto.close();
-    if (stato.errori.length) guai.push(g.pagina + ': ' + unaVolta(stato.errori));
+    if (stato.errori.length) guai.push(g.pagina + (accese ? ', schede accese per prova' : '') + ': ' + unaVolta(stato.errori));
+    return schede;
   }
-  return { titolo: '«Concludi lezione» a schede, acceso in Logica Lab e Labirinti', guai };
+  for (const g of GIRI.slice(0, 3)) if (!await giro(g, false)) await giro(g, true);
+  return { titolo: '«Concludi lezione»: ' + provati.join(', '), guai };
 }
 
 /* ---------- Dimostrazione (?demo) ---------- */
@@ -421,7 +442,7 @@ function daRicontrollare(usatiDa) {
     if (diversi(RAMI).length) console.log('Con questi rami delle suite: ' + diversi(RAMI).join(', ') + '. Le altre sono al main.');
     console.log('Controlli in corso: circa due minuti.');
     /* Prima il browser, poi i test: insieme si rallentano e le attese del mini-giro potrebbero scadere. */
-    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser), giroDimostrazione(browser), giroSchede(browser)]), await eseguiTest()];
+    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser), giroDimostrazione(browser), giroConcludi(browser)]), await eseguiTest()];
     esiti.forEach(e => {
       console.log((e.guai.length ? 'KO  ' : 'ok  ') + e.titolo);
       e.guai.sort().forEach(g => console.log('    - ' + g));
