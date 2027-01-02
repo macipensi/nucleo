@@ -145,6 +145,10 @@ La usano Logica Lab (dalla suite 1.64.0) e Labirinti, dal 29 dicembre 2026, e Ci
    - in fondo: (`apps.js`, `ui.js`, `personalizza.js`), `suite-elenco.js`, `lesson-key.js`, `activity.js`, `lesson-key-ui.js`, (`progress.js`, …, `session-ui.js`),
      `vendor/qrcode.js`, `activity-code.js`, `consegna.js`, `activity-report.js`, (`header.js`), `default-lesson.js`, `default-lesson-ui.js`, `avatar.js`, (il resto).
 3. Per i dati delle prove le app chiamano `LogicaLab.misure` (l'elenco è in testa a `misure.js`). Se gli schemi hanno un codice proprio, lo si passa in `puzzle.codice`.
+4. Per il led del docente, a destra di «Concludi lezione», l'app chiama `LogicaLab.lesson.registrazione(stato)`: `'nessuna'` (nessuna prova: anello grigio),
+   `'attiva'` (sta registrando: punto verde), `'guasta'` (non riesce a salvare: quadratino rosso), `null` per toglierlo. Lo stato non si salva e non lo aggiorna il nucleo:
+   lo tiene aggiornato l'app, anche quando una prova si conclude o si lascia. Il led si vede solo nelle lezioni con la chiave; un'app che non chiama il comando non lo mostra.
+   Il comando esiste solo nelle pagine che caricano `default-lesson-ui.js`.
 
 La prima volta che si apre in un browser dopo il passaggio, una suite cancella le proprie sessioni, partite e lezioni di prima; le impostazioni restano.
 

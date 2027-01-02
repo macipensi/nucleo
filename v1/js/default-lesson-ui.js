@@ -1,6 +1,6 @@
 /* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
 /* La lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
-   fascia (nome, con la chiave anche la classe e il segno di una chiave; giorno e orario), elenco delle sessioni, «Concludi lezione», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+   fascia (nome, con la chiave anche la classe e il segno di una chiave; giorno e orario), elenco delle sessioni, «Concludi lezione», il led del docente, l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
    Nelle pagine senza la colonna della sessione «Concludi lezione» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
@@ -43,6 +43,17 @@
     return s;
   }
 
+  /* Il led del docente, a destra di «Concludi lezione»: dice solo se la registrazione funziona, mai come va chi si allena.
+     L'app dichiara lo stato con LogicaLab.lesson.registrazione('nessuna' | 'attiva' | 'guasta'); con null lo toglie.
+     Si vede solo nelle lezioni con la chiave e nelle app che dichiarano uno stato. Non si salva: vale per la pagina aperta.
+     L'etichetta non dice di che cosa si tratta, perché la legge anche chi si allena: per questo non c'è un title. */
+  const LED = { nessuna: 'spento', attiva: 'acceso', guasta: 'errore' };
+  let registra = null;
+  L.registrazione = function (stato) {
+    registra = Object.prototype.hasOwnProperty.call(LED, stato) ? stato : null;
+    disegna();
+  };
+
   function chiudiAvviso() { if (avviso) avviso.remove(); avviso = null; disegna(); }
 
   /* Lo spazio «Lezione» sta in .tiles-extra, che tiles.js mette sotto la scheda della sessione. */
@@ -75,7 +86,10 @@
       const elenco = el('div', 'lesson-box__sessions');
       elenco.append(el('p', 'lesson-box__label', 'Sessioni della lezione'), el('ol', 'lesson-box__list'));
       const fondo = el('div', 'lesson-box__foot');
-      fondo.append(el('div', 'lesson-box__side'), el('div', 'lesson-box__avatars'));
+      const led = el('span', 'lesson-box__led');
+      led.setAttribute('role', 'img');
+      led.hidden = true;
+      fondo.append(el('div', 'lesson-box__side'), led, el('div', 'lesson-box__avatars'));
       spazio.append(fascia, elenco, fondo);
       casa.appendChild(spazio);
       if (window.ResizeObserver) new ResizeObserver(() => { adattaData(); allineaChiave(); }).observe(fascia);   // finestra o testo di un'altra misura
@@ -89,12 +103,18 @@
     const info = L.info();
     const corrente = S.summary();
     const ora = corrente ? corrente.id : '';
-    const chiave = JSON.stringify([scelti, info, ora, dim, !!avviso, c]);
+    const chiave = JSON.stringify([scelti, info, ora, dim, !!avviso, c, registra]);
     if (chiave === visto) return;
     visto = chiave;
     spazio.hidden = !c && !avviso;                       // senza avatar nessuna figura: restano titolo e pulsante
     spazio.classList.toggle('lesson-box--offerta', !!avviso);
     spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
+    const led = spazio.querySelector('.lesson-box__led');
+    led.hidden = c !== 'ufficiale' || !registra;
+    if (registra) {
+      led.dataset.stato = registra;
+      led.setAttribute('aria-label', 'Indicatore del docente: ' + LED[registra]);
+    }
     const nome = spazio.querySelector('.lesson-box__code'), fascia = spazio.querySelector('.lesson-box__band');
     nome.hidden = !info;
     fascia.classList.toggle('lesson-box__band--chiave', c === 'ufficiale');
