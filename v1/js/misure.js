@@ -331,7 +331,10 @@ LogicaLab.misure = (function () {
     }), true);
     window.addEventListener('unhandledrejection', sicura(function (e) { guasto((e.reason && e.reason.name) || 'promessa', '', 0); }));
   }
-  sicura(pulisci)();
+  /* In dimostrazione (settings.js, caricato dopo) non si cancella nulla, nemmeno ciò che è scaduto. */
+  let demo = false;
+  try { demo = /[?&]demo(=|&|$)/.test(window.location.search) || window.sessionStorage.getItem('demo.modo') === '1'; } catch (e) { /* ignora */ }
+  if (!demo) sicura(pulisci)();
   if (typeof document !== 'undefined' && document.addEventListener) sicura(ascolta)();
 
   return {

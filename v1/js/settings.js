@@ -7,6 +7,97 @@
    Tutto è salvato in localStorage, solo su questo dispositivo. */
 window.LogicaLab = window.LogicaLab || {};
 
+/* Modalità dimostrazione (per la LIM): solo con ?demo nell'indirizzo, e poi per quella scheda del browser fino a «Esci»
+   o alla chiusura. Non scrive e non cancella nulla di salvato: dal primo istante ogni scrittura, di qualsiasi file di
+   qualsiasi suite, va in una copia provvisoria (sessionStorage, chiavi «demo.l.» e «demo.s.»). Si leggono dal vero solo
+   impostazioni, tema e scelte di visualizzazione; sessioni, lezione, nomi, dati delle prove, partite e progressi no.
+   Sta qui, nel <head>, perché deve arrivare prima di chi salva. Senza ?demo non cambia niente. */
+(function () {
+  const ACCESA = 'demo.modo';
+  let vera, chiesta, accesa, src = '';
+  try {
+    vera = window.sessionStorage;
+    chiesta = /[?&]demo(=|&|$)/.test(window.location.search);
+    accesa = vera.getItem(ACCESA) === '1';
+    src = document.currentScript.src;
+  } catch (e) { return; }
+  /* Una pagina rimasta in memoria (tasto «Indietro») non deve restare in una modalità diversa da quella della scheda. */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && (vera.getItem(ACCESA) === '1') !== !!LogicaLab.demo) window.location.reload();
+  });
+  if (!chiesta && !accesa) return;
+
+  const proto = window.Storage.prototype;
+  const leggi = proto.getItem, scrivi = proto.setItem, togli = proto.removeItem;
+  const LEGGIBILI = /\.(settings|rules|gradeinfo|home\.ordine)\.v1$|\.ui\.senso$/;
+  const TEMA = /\.tema\.v1$/;
+  const TEMA_MS = 4 * 60 * 60 * 1000;
+  let chiusa = false;                                 // dopo «Esci» non si scrive più nulla
+
+  function provvisorie() {
+    const tutte = [];
+    for (let i = 0; i < vera.length; i++) { const k = vera.key(i); if (/^demo\.[ls]\./.test(k)) tutte.push(k); }
+    return tutte;
+  }
+  function svuota(prefisso) { provvisorie().filter(k => k.indexOf(prefisso) === 0).forEach(k => togli.call(vera, k)); }
+  const prefisso = archivio => (archivio === vera ? 'demo.s.' : 'demo.l.');
+  const mia = k => k === ACCESA || k === 'nomi.modo';   // queste restano al loro posto
+  const json = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+
+  /* Il tema che si vede fuori dalla dimostrazione, copiato la prima volta che serve: poi vale come uno scelto lì. */
+  function temaVero(archivio, k) {
+    const suite = (globalThis.LogicaLab || {}).suite || {};
+    const lezione = suite.lezioneComune ? 'palestra.lezione.v1' : k.replace(TEMA, '.activity.v1');
+    const t = json(leggi.call(archivio, k));
+    const a = (json(leggi.call(archivio, lezione)) || {}).current || null;
+    if (!t || (t.activity || null) !== a || !(a || Date.now() - t.at <= TEMA_MS)) return null;
+    const qui = json((leggi.call(vera, 'demo.l.' + lezione) || '').slice(1));      // la lezione della dimostrazione, se c'è
+    return JSON.stringify({ id: t.id, at: Date.now(), activity: (qui && qui.current) || null });
+  }
+
+  /* Nella copia provvisoria «=valore» è un valore scritto, «-» un valore tolto. */
+  proto.getItem = function (k) {
+    k = String(k);
+    if (this === vera && mia(k)) return leggi.call(this, k);
+    const v = leggi.call(vera, prefisso(this) + k);
+    if (v !== null) return v === '-' ? null : v.slice(1);
+    if (this === vera) return null;
+    if (TEMA.test(k)) {
+      const t = temaVero(this, k);
+      if (!chiusa) scrivi.call(vera, 'demo.l.' + k, t === null ? '-' : '=' + t);
+      return t;
+    }
+    return LEGGIBILI.test(k) ? leggi.call(this, k) : null;
+  };
+  proto.setItem = function (k, v) {
+    k = String(k);
+    if (this === vera && mia(k)) scrivi.call(this, k, v);
+    else if (!chiusa) scrivi.call(vera, prefisso(this) + k, '=' + v);
+  };
+  proto.removeItem = function (k) {
+    k = String(k);
+    if (this === vera && mia(k)) togli.call(this, k);
+    else if (!chiusa) scrivi.call(vera, prefisso(this) + k, '-');
+  };
+  proto.clear = function () { if (!chiusa) svuota(prefisso(this)); };
+
+  if (!accesa) { svuota('demo.'); scrivi.call(vera, ACCESA, '1'); }
+  LogicaLab.demo = {
+    esci: function () {
+      chiusa = true;
+      svuota('demo.');
+      togli.call(vera, ACCESA);
+      const url = new window.URL(window.location.href);
+      if (url.searchParams.has('demo')) { url.searchParams.delete('demo'); window.location.replace(url.href); }
+      else window.location.reload();
+    }
+  };
+  document.documentElement.dataset.demo = 'true';
+  const s = document.createElement('script');
+  s.src = src.replace(/settings\.js/, 'demo.js');
+  document.head.appendChild(s);
+})();
+
 /* Modalità «nomi» (nomi.js): solo con ?nomi nell'indirizzo, e poi per quella scheda del browser fino a «Esci».
    Senza, qui non succede nulla. Gli ascoltatori stanno qui, nel <head>, per arrivare prima di quelli della pagina. */
 (function () {

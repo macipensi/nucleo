@@ -211,6 +211,23 @@ Un clic, Invio o Spazio copiano «pagina · testo · nome» e non azionano il co
 - Non si possono nominare gli elementi nascosti, le voci di un menu a tendina di sistema e gli avvisi del browser.
 - Le suite non devono aggiungere nulla: `js/settings.js` carica `js/nomi.js` solo quando serve. Senza `?nomi` non cambia niente.
 
+## Modalità dimostrazione
+Per mostrare un'app alla LIM senza salvare sessioni né dati: si aggiunge `?demo` all'indirizzo di una pagina qualsiasi delle suite o della dashboard.
+Dalle app non c'è nessun collegamento, e le suite non devono aggiungere nulla.
+
+- Resta nella scheda del browser anche cambiando app o suite, fino a «Esci» o alla chiusura. Un'etichetta «Dimostrazione» è sempre visibile.
+  Una scheda nuova aperta da un collegamento della dimostrazione resta in dimostrazione; una aperta a mano no.
+- Nulla di salvato viene scritto o cancellato. Si leggono solo impostazioni, tema e scelte di visualizzazione («Come si usa» già visto, scheda del grado,
+  ordine della home). Sessioni, lezione, nomi, dati delle prove, partite e progressi salvati non si vedono.
+- Si parte da zero e tutto funziona: sessioni, lezione, resoconti e impostazioni sono provvisori e spariscono uscendo. «Copia i dati» copia solo
+  quelli della dimostrazione.
+- La Leggenda è aperta senza patto; la scheda del grado spiega che di solito c'è.
+
+**Come funziona.** `js/settings.js`, nel `<head>`, sostituisce i metodi di `Storage`: ogni `getItem`, `setItem` e `removeItem`, di qualunque file, lavora
+su una copia provvisoria in `sessionStorage` (chiavi `demo.`). `js/demo.js` mostra l'etichetta. Chi salva qualcosa deve quindi:
+- usare quei tre metodi, non le proprietà (`localStorage.nome = …`), e non farlo in uno script caricato prima di `settings.js`;
+- per una scelta di visualizzazione da leggere anche in dimostrazione, aggiungere la chiave a `LEGGIBILI` in `settings.js`.
+
 ## Identità di una suite
 Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`, `chiaveFile`, `logo`, `esempio`), caricato prima di `settings.js`.
 `chiave` separa i salvataggi delle suite e non va cambiata.

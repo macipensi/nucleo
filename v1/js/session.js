@@ -643,7 +643,7 @@ LogicaLab.session = (function () {
      in quell'app, e un obiettivo scelto nella sessione di questa scheda. */
   function maestroMancano(appId) {
     const lv = L();
-    if (!lv) return [];
+    if (!lv || LogicaLab.demo) return [];          // in dimostrazione la Leggenda è aperta, senza patto
     const db = readDb();
     let guidata = false, avanzati = 0;
     db.sessions.filter(delGruppo).forEach(function (x) {
