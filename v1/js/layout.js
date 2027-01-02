@@ -215,15 +215,23 @@ window.LogicaLab = window.LogicaLab || {};
     apri.innerHTML = '<span aria-hidden="true">ⓘ</span> <span class="ll-btn-testo">Come si usa</span>';
     apri.setAttribute('aria-label', 'Come si usa');
     apri.setAttribute('aria-haspopup', 'dialog');
-    apri.addEventListener('click', function () { dlg.showModal(); });
+    /* guida.js, se la pagina lo carica, sostituisce `apri` (e `primaVolta`) con la sua guida a tab [schede]. */
+    const come = LogicaLab.comeSiUsa = { dialogo: dlg, pulsanti: pulsanti, apri: function () { dlg.showModal(); } };
+    apri.addEventListener('click', function () { come.apri(); });
     const nome = document.querySelector('.ll-header__app');
     if (nome) nome.after(apri);
     const KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.rules.v1';
-    let visti = {};
-    try { visti = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* ignora */ }
-    if (!visti[appId] && !window.matchMedia(STRETTO).matches) dlg.showModal();
-    visti[appId] = 1;
-    try { localStorage.setItem(KEY, JSON.stringify(visti)); } catch (e) { /* modalità privata */ }
+    const primaVolta = function () {
+      if (come.primaVolta) { come.primaVolta(); return; }
+      let visti = {};
+      try { visti = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* ignora */ }
+      if (!visti[appId] && !window.matchMedia(STRETTO).matches) dlg.showModal();
+      visti[appId] = 1;
+      try { localStorage.setItem(KEY, JSON.stringify(visti)); } catch (e) { /* modalità privata */ }
+    };
+    /* Con la guida si aspetta che l'app abbia dato i contenuti. */
+    if (LogicaLab.guida && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', primaVolta);
+    else primaVolta();
   }
 
   const fb = document.getElementById('feedback');

@@ -1,0 +1,70 @@
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
+/* «Come si usa» come guida a tab [schede] (js/guida.js). Va dopo base.css e, se ci sono le viti, dopo gradi-vite.css. */
+.ll-guida .ll-libro__testo { padding-top: 1.75rem; }
+.ll-guida__sopra { margin: 0 0 .75rem; font-size: 1.05rem; font-weight: 600; }
+.ll-guida.ll-libro .ll-libro__titolo { font-size: 1.7rem; font-weight: 700; margin-bottom: .2rem; }
+.ll-guida__frase { border-bottom: 1px solid var(--pag-line); padding-bottom: .9rem; }
+.ll-guida .ll-libro__spiega .ll-guida__frase { font-size: 1rem; margin-bottom: 1rem; }
+.ll-guida__grado { display: flex; align-items: center; gap: .7rem; font-weight: 700; }
+.ll-guida .ll-libro__spiega .ll-guida__grado { font-size: 1.3rem; }
+/* la situazione della scheda: un'etichetta piena, ben distinta dal nome dell'app */
+.ll-guida.ll-libro .ll-libro__spiega h3.ll-guida__titolo {
+  display: inline-block; margin: 0 0 .9rem; padding: .35rem 1.2rem; font-size: 1.15rem;
+  background: var(--pag-on); color: var(--pag); border-radius: 999px;
+}
+
+.ll-guida__lista { display: grid; gap: .15rem; }
+.ll-guida__scheda {
+  display: flex; align-items: center; gap: .65rem; min-height: 40px; padding: .25rem .5rem; font: inherit; text-align: left; cursor: pointer;
+  background: transparent; color: inherit; border: 0; border-radius: var(--radius-sm);
+}
+.ll-guida__scheda:hover { background: color-mix(in srgb, var(--pag-on) 10%, var(--pag)); }
+.ll-guida__scheda[aria-selected="true"] { background: color-mix(in srgb, var(--pag-on) 18%, var(--pag)); font-weight: 700; }
+.ll-guida__scheda[aria-disabled="true"] { opacity: .5; cursor: default; background: transparent; }
+.ll-guida__segno { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 2px solid currentColor; border-radius: 50%; font-size: .9rem; font-weight: 700; }
+.ll-guida__lista .vite__testa { width: 28px; height: 28px; }
+.ll-guida__scheda[aria-selected="true"] .vite__testa { box-shadow: 0 0 0 2px var(--pag-on); border-radius: 4px; }
+
+.ll-guida__pannello { display: flex; flex-direction: column; align-items: center; gap: .9rem; text-align: center; }
+.ll-guida__zona { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem; max-width: 100%; }
+.ll-guida__zona:empty { display: none; }
+.ll-guida__didascalia { margin: 0; max-width: 42rem; font-size: 1.12rem; }
+.ll-guida__esito { font-weight: 700; }
+.ll-guida__esito p { margin: 0; }
+.ll-guida__modo { display: flex; gap: .5rem; }
+.ll-guida__modo button {
+  min-height: 44px; padding: .3rem 1rem; font: inherit; cursor: pointer; background: transparent; color: var(--text);
+  border: 0; border-bottom: 3px solid transparent;
+}
+.ll-guida__modo button[aria-pressed="true"] { border-bottom-color: currentColor; font-weight: 700; }
+.ll-guida .ll-libro__piede .ll-guida__indietro { border-color: transparent; background: transparent; box-shadow: none; }
+
+/* schermi bassi */
+@media (max-height: 700px) {
+  .ll-guida .ll-libro__testo { padding-top: 1rem; }
+  .ll-guida__sopra { margin-bottom: .35rem; }
+  .ll-guida.ll-libro .ll-libro__titolo { font-size: 1.4rem; }
+  .ll-guida__scheda { min-height: 34px; padding-block: .1rem; }
+}
+
+/* Telefono, e testo «Enorme»: le schede in riga, con il simbolo; il nome solo su quella scelta (gli altri li leggono i lettori di schermo). */
+@media (max-width: 860px) {
+  .ll-guida__lista { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; }
+  .ll-guida__scheda { min-height: 44px; min-width: 34px; justify-content: center; gap: .4rem; padding: .25rem .15rem; }
+  .ll-guida__scheda:not([aria-selected="true"]) .ll-guida__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ll-guida .ll-libro__testo { padding-top: 1rem; }
+  .ll-guida.ll-libro .ll-libro__titolo { font-size: 1.3rem; }
+}
+:root[data-testo="enorme"] .ll-guida__lista { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; }
+:root[data-testo="enorme"] .ll-guida__scheda { gap: .4rem; padding-inline: .2rem; }
+:root[data-testo="enorme"] .ll-guida__scheda:not([aria-selected="true"]) .ll-guida__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:root[data-testo="enorme"] .ll-guida.ll-libro .ll-libro__titolo { font-size: 1.1rem; }
+@media (max-width: 860px) and (min-height: 500px) {
+  .ll-guida .ll-libro__sx { max-height: 50vh; }
+  .ll-guida__sopra { margin-bottom: .35rem; }
+  /* con il testo «Enorme» le due pagine scorrono insieme; ✕ resta in vista */
+  :root[data-testo="enorme"] .ll-guida[open] { display: block; overflow: auto; }
+  :root[data-testo="enorme"] .ll-guida .ll-libro__sx { max-height: none; }
+  :root[data-testo="enorme"] .ll-guida .ll-libro__testo,
+  :root[data-testo="enorme"] .ll-guida .ll-libro__corpo { overflow: visible; }
+}

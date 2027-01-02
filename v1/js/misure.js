@@ -301,7 +301,7 @@ LogicaLab.misure = (function () {
       }, 60);
     }, true);
     document.addEventListener('pointercancel', function () { giu = null; }, true);
-    document.addEventListener('keydown', function () { controllaPronto(); azione = adesso(); usato('tastiera'); }, true);
+    document.addEventListener('keydown', function (e) { if (dentro(e.target, '.ll-guida')) return; controllaPronto(); azione = adesso(); usato('tastiera'); }, true);
     /* Aperture volute: la prima, automatica, non passa da un clic. */
     document.addEventListener('click', function (e) {
       const campo = dentro(e.target, '.ll-rules-btn') ? 'comeSiUsa' : dentro(e.target, '#btn-rules') ? 'regole' : null;
