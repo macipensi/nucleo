@@ -165,6 +165,16 @@ che si vede è quello della suite della pagina aperta.
 - La frase sta solo nell'immagine: resta nella scheda del browser (`palestra.lezione.frasi`) e si cancella con la lezione.
 - Da provare: incollare in Google Slides sui PC di scuola, Safari, LIM, tocco.
 
+## «Come ho lavorato» e «Il mio codice»
+Spento finché una suite non scrive `sondaggio: true` in `shared/js/suite.js`: nessun altro file da aggiungere.
+
+- **In «Concludi lezione»** compare la scheda facoltativa «Come ho lavorato», prima di «Conferma». Serve anche `concludiSchede: true`.
+- **In «Impostazioni»**, sotto la chiave di lezione, «Il mio codice» riapre le risposte di un codice già avuto.
+- Quattro domande, ognuna si può saltare; le voci del docente valgono solo con «Ne abbiamo parlato». In coppia si risponde uno alla volta, un codice a testa.
+- Le risposte stanno nella lezione (`palestra.lezione.v1`) e si cancellano con lei. Non entrano nel resoconto né nei dati delle prove.
+  Senza una lezione in corso, quelle riaperte da un codice non si salvano.
+- Domande e codice sono in `js/activity-code.js`, lo schermo in `js/activity-report.js`. Formato: `docs/formato-sondaggio.md`.
+
 ## Colonna della sessione
 `js/tiles.js` crea `.tiles-col`, una colonna con due zone, ognuna con la propria cornice. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
 («Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto di sessione». Zona 2, `.tiles-extra`:

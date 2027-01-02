@@ -175,7 +175,7 @@ async function apriContesto(browser, stato) {
       return rotta.fulfill({ status: 404, body: '' });
     }
     let corpo = fs.readFileSync(file);
-    if (stato.schede && p.endsWith('/shared/js/suite.js')) corpo = corpo + '\n;LogicaLab.suite.concludiSchede = true;';
+    if (stato.schede && p.endsWith('/shared/js/suite.js')) corpo = corpo + '\n;LogicaLab.suite.concludiSchede = true; LogicaLab.suite.sondaggio = true;';
     return rotta.fulfill({ body: corpo, contentType: TIPI[path.extname(file)] || 'application/octet-stream' });
   });
   const pagina = await contesto.newPage();
@@ -314,7 +314,8 @@ async function giroTraSuite(browser) {
 }
 
 /* ---------- «Concludi lezione» a schede ---------- */
-/* Lo accende ogni suite in suite.js (`concludiSchede: true`): qui si accende per finta in Logica Lab e in Labirinti, si apre ogni scheda,
+/* Lo accende ogni suite in suite.js (`concludiSchede: true`, e `sondaggio: true` per «Come ho lavorato»): qui si accendono per finta in Logica
+   Lab e in Labirinti, si apre ogni scheda, si risponde al sondaggio e si reinserisce il codice,
    si guarda che il resoconto sia largo 1200 px e che «Concludi e cancella» tolga le sessioni. */
 async function giroSchede(browser) {
   const guai = [];
@@ -334,6 +335,21 @@ async function giroSchede(browser) {
         await pagina.click('#conc-scheda-' + scheda);
         if (scheda === 'lezione') await striscia();
       }
+      passo = 'rispondere a «Come ho lavorato»';
+      await pagina.click('#conc-scheda-sondaggio');
+      await pagina.click('input[name="conc-domanda-0"] >> nth=1');
+      const codice = await pagina.locator('.conc-codice').textContent();
+      passo = 'reinserire il codice nelle Impostazioni';
+      await pagina.keyboard.press('Escape');
+      await pagina.click('#ll-open-settings');
+      await pagina.fill('#set-mio-codice', codice.toLowerCase());
+      await pagina.click('button:has-text("Usa il codice")');
+      if (!await pagina.locator('input[name="conc-domanda-0"] >> nth=1').isChecked()) stato.errori.push('il codice reinserito non ridà la stessa risposta');
+      await pagina.keyboard.press('Escape');
+      await pagina.keyboard.press('Escape');
+      passo = 'tornare a «Conferma»';
+      await CONCLUDI[0][1](pagina);
+      await pagina.click('#conc-scheda-conferma');
       const [n, gesto] = CONCLUDI[CONCLUDI.length - 1];
       passo = n;
       await gesto(pagina);

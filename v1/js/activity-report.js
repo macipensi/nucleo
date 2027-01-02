@@ -160,7 +160,7 @@ LogicaLab.activityReport = (function () {
   }
 
   function concludiECancella(id) {
-    try { sessionStorage.setItem(FATTO_KEY, '1'); sessionStorage.removeItem(SALVATI_KEY); } catch (e) { /* ignora */ }
+    try { sessionStorage.setItem(FATTO_KEY, '1'); sessionStorage.removeItem(SALVATI_KEY); sessionStorage.removeItem('palestra.sondaggio.copiati'); } catch (e) { /* ignora */ }
     LogicaLab.misure.cancella();     // prima di remove(): le altre schede si ricaricano quando cambia la lezione
     A().remove(id, true);
     location.reload();               // subito: la pagina ha ancora in memoria la partita dell'attività
@@ -379,6 +379,173 @@ LogicaLab.activityReport = (function () {
     vai(1);
   }
 
+  /* ---------- «Come ho lavorato»: il sondaggio e «Il mio codice» ----------
+     Acceso solo nelle suite con `sondaggio: true` in suite.js. Le risposte stanno nella lezione (`sondaggio`, una per chi si allena),
+     quindi si cancellano con lei; non entrano nel resoconto né nei dati delle prove. Senza lezione non si salvano. */
+  const COPIATO = 'palestra.sondaggio.copiati';   // sessionStorage: i codici già copiati in questa scheda
+  const K = () => LogicaLab.activityCode.sondaggio;
+  const acceso = () => !!((LogicaLab.suite || {}).sondaggio && LogicaLab.activityCode);
+
+  function copiati() {
+    try { return JSON.parse(sessionStorage.getItem(COPIATO)) || []; } catch (e) { return []; }
+  }
+  function segnaCopiato(codice) {
+    try { sessionStorage.setItem(COPIATO, JSON.stringify(copiati().filter(c => c !== codice).concat(codice))); } catch (e) { /* ignora */ }
+  }
+
+  /* I due della coppia, se in qualche sessione della lezione si è scelto «coppia»; altrimenti uno solo. */
+  function chi(id) {
+    const s = id ? A().sessionData(id).filter(x => x.pair).sort((a, b) => b.lastActive - a.lastActive)[0] : null;
+    if (!s) return [''];
+    return [0, 1].map(i => ((s.names || [])[i] || '').trim() || 'Studente ' + (i + 1));
+  }
+
+  /* Le risposte di chi si allena nella lezione in corso: quelle salvate, o vuote. */
+  function salvate() {
+    const a = A().current(), s = (a && a.sondaggio) || [];
+    return [0, 1].map(i => (s[i] ? JSON.parse(JSON.stringify(s[i])) : K().vuote()));
+  }
+  function conserva(i, risposte) {
+    A().update(function (l) {
+      const s = l.sondaggio || [null, null];
+      s[i] = risposte;
+      l.sondaggio = s;
+    });
+  }
+
+  /* Il questionario di una persona. x = le risposte, cambiate sul posto; cambiato() dopo ogni scelta.
+     Si aggiorna senza ridisegnarsi: la pagina non salta e il focus resta dov'è. */
+  function questionario(x, cambiato, coppia) {
+    const t = (uno, molti) => (coppia ? molti : uno);
+    const box = el('div', 'conc-sondaggio');
+    const domande = K().DOMANDE.map(function (q, i) {
+      const campo = el('fieldset', 'conc-domanda');
+      campo.appendChild(el('legend', '', q.testo));
+      const scelte = q.risposte.map(function (testo, r) {
+        const lab = el('label', 'conc-scelta'), inp = el('input');
+        inp.type = 'radio'; inp.name = 'conc-domanda-' + i; inp.value = String(r);
+        inp.addEventListener('change', () => { x.r[i] = r; aggiorna(); });
+        lab.append(inp, el('span', '', testo));
+        campo.appendChild(lab);
+        return inp;
+      });
+      const salta = btn('Togli la risposta', 'conc-link conc-togli', () => { x.r[i] = null; x.d[i] = 0; aggiorna(); scelte[0].focus(); });
+      const docente = el('fieldset', 'conc-docente');
+      docente.appendChild(el('legend', '', 'Che cosa ne pensa il docente'));
+      const voci = [[2, 'Più indietro'], [0, 'Uguale'], [1, 'Più avanti']].map(function (v) {
+        const lab = el('label', 'conc-scelta'), inp = el('input');
+        inp.type = 'radio'; inp.name = 'conc-docente-' + i; inp.value = String(v[0]);
+        inp.addEventListener('change', () => { x.d[i] = v[0]; aggiorna(); });
+        lab.append(inp, el('span', '', v[1]));
+        docente.appendChild(lab);
+        return inp;
+      });
+      campo.append(salta, docente);
+      box.appendChild(campo);
+      return { scelte: scelte, salta: salta, docente: docente, voci: voci };
+    });
+
+    const parlato = el('label', 'conc-scelta conc-parlato'), spunta = el('input');
+    spunta.type = 'checkbox';
+    spunta.addEventListener('change', () => { x.parlato = spunta.checked; aggiorna(); });
+    parlato.append(spunta, el('span', '', 'Ne abbiamo parlato'));
+    const aiuto = el('p', 'ses-note', 'Dopo averne parlato con il docente ' + t('spunta', 'spuntate') + ' la casella: solo allora si può scegliere che cosa ne pensa.');
+
+    const mio = el('div', 'conc-mio');
+    mio.appendChild(el('h4', 'conc-titolo', 'Il mio codice'));
+    const codice = el('output', 'conc-codice');
+    codice.setAttribute('aria-live', 'polite');
+    const passi = el('ol', 'conc-elenco');
+    passi.append(el('li', '', 'Copia il codice.'), el('li', '', 'Apri Google Keep e incollalo in una nuova nota.'), el('li', '', 'Alla fine esci dal tuo account.'));
+    const nota = el('p', 'ses-note');
+    nota.setAttribute('role', 'status');
+    const area = el('input', 'text-input att-codice');
+    area.type = 'text'; area.readOnly = true; area.hidden = true;
+    area.setAttribute('aria-label', 'Il mio codice');
+    const preso = () => { segnaCopiato(K().build(x)); cambiato(); };
+    area.addEventListener('copy', preso);
+    const copia = btn('Copia il codice', 'btn btn--outline', () => {
+      const c = K().build(x);
+      /* Se il browser non permette di copiare, il codice compare selezionato: basta Ctrl+C. */
+      const aMano = () => { area.value = c; area.hidden = false; area.focus(); area.select(); nota.textContent = 'Il codice è selezionato: copialo con Ctrl+C (Cmd+C sul Mac).'; };
+      if (!navigator.clipboard) { aMano(); return; }
+      navigator.clipboard.writeText(c).then(() => { nota.textContent = 'Codice copiato.'; preso(); }, aMano);
+    });
+    const keep = el('a', 'btn', 'Apri Google Keep \u2197');
+    keep.href = 'https://keep.google.com/'; keep.target = '_blank'; keep.rel = 'noopener';
+    const riga = el('div', 'conc-riga');
+    riga.append(copia, keep);
+    const pronto = el('div', 'conc-pronto');
+    pronto.append(codice, passi, riga, area, nota);
+    const senza = el('p', 'ses-note', 'Con almeno una risposta compare qui il codice.');
+    mio.append(pronto, senza);
+    box.append(aiuto, parlato, mio);
+
+    function mostra() {
+      domande.forEach(function (q, i) {
+        const r = x.r[i];
+        q.scelte.forEach((inp, k) => { inp.checked = r === k; });
+        q.salta.hidden = r === null;
+        q.docente.hidden = !K().haVoce(i, r);
+        q.docente.disabled = !x.parlato;
+        const d = x.parlato ? x.d[i] : 0;
+        q.voci.forEach(inp => { inp.checked = inp.value === String(d); });
+      });
+      spunta.checked = x.parlato;
+      const c = K().build(x);
+      if (codice.textContent !== c) { codice.textContent = c; area.hidden = true; nota.textContent = ''; }
+      pronto.hidden = !c;
+      senza.hidden = !!c;
+    }
+    function aggiorna() { mostra(); cambiato(); }
+    mostra();
+    return box;
+  }
+
+  /* Le linguette per i due della coppia (niente, se si è in uno). */
+  function persone(nomi, quale, scegli) {
+    if (nomi.length < 2) return null;
+    const tabs = el('div', 'conc-sessioni');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Chi risponde');
+    nomi.forEach(function (nome, n) {
+      const b = btn(nome, 'tab', () => scegli(n));
+      b.id = 'conc-chi-' + n;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(n === quale));
+      b.tabIndex = n === quale ? 0 : -1;
+      tabs.appendChild(b);
+    });
+    tabs.addEventListener('keydown', e => {
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
+      e.preventDefault();
+      scegli(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - quale);
+    });
+    return tabs;
+  }
+
+  /* Il sondaggio riaperto da «Impostazioni» con un codice già letto (lesson-key-ui.js).
+     Con una lezione in corso le risposte ci entrano: al posto di chi non ne ha ancora, se c'è una coppia. */
+  function apriSondaggio(letto) {
+    const lezione = A().current(), nomi = chi(lezione && lezione.id), tutte = salvate();
+    let quale = nomi.length > 1 && !K().vuoto(tutte[0]) && K().vuoto(tutte[1]) && K().build(tutte[0]) !== K().build(letto) ? 1 : 0;
+    tutte[quale] = letto;
+    if (lezione) conserva(quale, letto);
+    const corpo = el('div', 'conc-pannello');
+    const disegna = () => {
+      const q = quale;
+      corpo.replaceChildren(...[persone(nomi, q, n => { quale = n; disegna(); corpo.querySelector('#conc-chi-' + n).focus(); }),
+        questionario(tutte[q], () => { if (lezione) conserva(q, tutte[q]); }, nomi.length > 1)].filter(Boolean));
+    };
+    disegna();
+    const ok = btn('Chiudi', 'btn btn--primary', () => d.close());
+    const d = LogicaLab.ui.dialog('Come ho lavorato', corpo, {
+      spiega: ['Ecco le risposte del codice. Si possono cambiare: il codice nuovo prende il posto di quello vecchio.',
+        lezione ? 'Alla fine della lezione le risposte si cancellano.' : 'Non c\u2019è una lezione in corso: le risposte non restano su questo computer. Copia il codice nuovo prima di chiudere.'],
+      pulsanti: [ok], noBackdropClose: true, classe: 'conc-libro'
+    });
+  }
+
   /* ---------- Il dialog [finestra] a schede ----------
      Acceso solo nelle suite con `concludiSchede: true` in suite.js: prende il posto dei quattro passi qui sopra.
      Schede come in «Come si usa», in qualsiasi ordine; il resoconto è la striscia di certificate.js. Si cancella solo da «Conferma». */
@@ -388,7 +555,13 @@ LogicaLab.activityReport = (function () {
     const Ce = LogicaLab.certificate;
     const coppia = () => A().who(id).pair;
     const t = (uno, molti) => (coppia() ? molti : uno);
-    const stato = { scheda: 'sessioni', sessione: 0, nome: A().who(id).name, salvati: leggiSalvati(id) };
+    const stato = { scheda: 'sessioni', sessione: 0, persona: 0, nome: A().who(id).name, salvati: leggiSalvati(id) };
+    const conSondaggio = acceso();
+    /* Le persone che hanno risposto, con il loro codice. */
+    const risposte = () => {
+      const tutte = salvate();
+      return chi(id).map((nome, i) => ({ nome: nome, i: i, codice: K().build(tutte[i]) })).filter(p => p.codice);
+    };
     const salva = (che, impronta) => { stato.salvati[che] = impronta; segnaSalvato(id, che, impronta); };
     const sessioni = () => percorso(id).sessioni;
     const impronta = sum => JSON.stringify(Ce.righeDi([sum]));
@@ -397,8 +570,11 @@ LogicaLab.activityReport = (function () {
       { id: 'sessioni', nome: 'Sessioni', segno: () => LogicaLab.ui.simbolo('sessione'), fatta: () => copiate().length > 0 },
       { id: 'lezione', nome: 'Lezione', segno: () => LogicaLab.ui.simbolo('lezione'), fatta: () => statoSalvato(stato.salvati.resoconto, codice(id)) === 'si' },
       { id: 'dati', nome: 'Dati per le app', segno: () => el('span', 'conc-tondo', '≡'), fatta: () => statoSalvato(stato.salvati.dati, LogicaLab.consegna.impronta()) === 'si' },
+      conSondaggio ? { id: 'sondaggio', nome: 'Come ho lavorato', segno: () => el('span', 'conc-tondo', '#'),
+        fatta: () => { const r = risposte(); return r.length > 0 && r.every(p => copiati().indexOf(p.codice) >= 0); } } : null,
       { id: 'conferma', nome: 'Conferma', segno: () => el('span', 'conc-tondo', '✓'), fatta: () => false }
-    ];
+    ].filter(Boolean);
+    const nomeScheda = quale => SCHEDE.filter(s => s.id === quale)[0].nome;
     let dlg;
 
     const lista = el('div', 'conc-schede');
@@ -453,7 +629,7 @@ LogicaLab.activityReport = (function () {
     /* Ogni scheda restituisce { etichetta, testi, corpo, pulsanti }. */
     function vai(quale, dalPiede) {
       stato.scheda = quale;
-      const p = { sessioni: schedaSessioni, lezione: schedaLezione, dati: schedaDati, conferma: schedaConferma }[quale]();
+      const p = { sessioni: schedaSessioni, lezione: schedaLezione, dati: schedaDati, sondaggio: schedaSondaggio, conferma: schedaConferma }[quale]();
       pannello.replaceChildren(...p.corpo.filter(Boolean));
       pannello.setAttribute('aria-labelledby', 'conc-scheda-' + quale);
       dlg.imposta({ spiega: testaSinistra(p.etichetta, p.testi), pulsanti: p.pulsanti });
@@ -566,7 +742,19 @@ LogicaLab.activityReport = (function () {
             stato: { si: 'Dati già copiati.', vecchio: 'Dopo la copia ci sono state altre prove: per averle tutte, ' + t('copia', 'copiate') + ' di nuovo i dati.', no: '' }[come],
             copiati: () => { salva('dati', C.impronta()); spunte(); }
           }) : el('p', 'ses-note', 'Non ci sono ancora dati da copiare.')],
-        pulsanti: [indietro('lezione'), avanti('conferma', 'Conferma')]
+        pulsanti: [indietro('lezione'), conSondaggio ? avanti('sondaggio', nomeScheda('sondaggio')) : avanti('conferma', 'Conferma')]
+      };
+    }
+
+    function schedaSondaggio() {
+      const nomi = chi(id), coppiaQui = nomi.length > 1, n = Math.min(stato.persona, nomi.length - 1), x = salvate()[n];
+      const scegli = m => { stato.persona = m; vai('sondaggio'); dlg.querySelector('#conc-chi-' + m).focus(); };
+      return {
+        etichetta: 'Come ho lavorato',
+        testi: [(coppiaQui ? 'Rispondete uno alla volta: ognuno pensa' : 'Pensa') + ' a una prova di oggi che ' + (coppiaQui ? 'ricorda' : 'ricordi') + ' bene.',
+          'Facoltativo: le domande si possono saltare. Non è un voto.'],
+        corpo: [persone(nomi, n, scegli), questionario(x, () => { conserva(n, x); spunte(); }, coppiaQui)],
+        pulsanti: [indietro('dati'), avanti('conferma', 'Conferma')]
       };
     }
 
@@ -592,13 +780,19 @@ LogicaLab.activityReport = (function () {
         si: ho + ' copiato i dati della lezione.', no: non + ' copiato i dati della lezione.',
         vecchio: 'Dopo aver copiato i dati ' + t('hai', 'avete') + ' fatto altre prove.', poi: 'Dopo la cancellazione non si potranno più copiare.'
       }, 'dati'));
+      if (conSondaggio) risposte().forEach(function (p) {
+        const di = chi(id).length > 1 ? ' di ' + p.nome : '';
+        ul.appendChild(voce(copiati().indexOf(p.codice) >= 0 ? 'si' : 'no', {
+          si: ho + ' copiato il codice' + di + '.', no: non + ' copiato il codice' + di + '.', poi: 'Dopo la cancellazione non si potrà più avere.'
+        }, 'sondaggio'));
+      });
       return {
         etichetta: 'Prima di cancellare',
-        testi: ['Si cancellano da questo computer le sessioni della lezione, le partite a metà, i progressi e i dati delle prove' +
+        testi: ['Si cancellano da questo computer le sessioni della lezione, le partite a metà, i progressi' + (conSondaggio && risposte().length ? ', le risposte di «Come ho lavorato»' : '') + ' e i dati delle prove' +
           (A().altre().length ? ', in tutte le suite' : '') + '. Non si può tornare indietro.'],
         corpo: [ul.children.length ? ul : null, el('p', 'ses-note', (ul.children.length ? 'Sono facoltativi: ' + t('puoi', 'potete') + ' concludere anche senza. ' : '') +
           'I file già scaricati non si cancellano: restano sul computer.')],
-        pulsanti: [indietro('dati'), btn('Concludi e cancella', 'btn btn--primary', () => concludiECancella(id))]
+        pulsanti: [indietro(conSondaggio ? 'sondaggio' : 'dati'), btn('Concludi e cancella', 'btn btn--primary', () => concludiECancella(id))]
       };
     }
 
@@ -635,5 +829,5 @@ LogicaLab.activityReport = (function () {
     confermaAttivazione();
   }
 
-  return { open, percorso, conti, righe, celle, campi, CAMPI, statoSalvato, codice, draw };
+  return { open, percorso, conti, righe, celle, campi, CAMPI, statoSalvato, codice, draw, chi, sondaggio: apriSondaggio };
 })();

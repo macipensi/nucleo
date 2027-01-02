@@ -96,3 +96,25 @@
 :root[data-testo="enorme"] .conc-schede { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; }
 :root[data-testo="enorme"] .conc-scheda:not([aria-selected="true"]) .conc-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-height: 700px) { .conc-scheda { min-height: 34px; padding-block: .1rem; } .conc-libro.ll-libro .ll-libro__titolo { font-size: 1.4rem; } }
+
+/* «Come ho lavorato» e «Il mio codice» (`sondaggio: true` in suite.js) */
+.conc-sondaggio { display: grid; gap: 1.1rem; width: 100%; max-width: 600px; }
+.conc-domanda, .conc-docente { min-width: 0; margin: 0; padding: 0; border: 0; }
+.conc-domanda { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.conc-domanda > legend { padding: 0; margin-bottom: .35rem; font-size: 1.1rem; font-weight: 700; }
+.conc-scelta { display: flex; align-items: center; gap: .55rem; min-height: 32px; cursor: pointer; }
+.conc-scelta input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; }
+.conc-togli { font-size: .9rem; font-weight: 600; color: var(--text-soft); }
+.conc-docente { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .35rem; padding: .4rem .75rem; background: var(--surface-2); border-radius: var(--radius-sm); }
+.conc-docente > legend { float: left; width: 100%; padding: 0; font-size: .95rem; font-weight: 600; }
+.conc-docente:disabled { color: var(--text-soft); }
+.conc-docente:disabled .conc-scelta { cursor: default; }
+.conc-docente[hidden], .conc-pronto[hidden] { display: none; }
+.conc-parlato { font-weight: 700; }
+.conc-sondaggio > .ses-note { margin: 0; }
+.conc-mio { text-align: center; }
+.conc-codice { display: block; margin: .5rem 0 .75rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2.2rem; font-weight: 700; letter-spacing: .12em; }
+.conc-mio .conc-elenco { display: inline-block; text-align: left; }
+.conc-mio .att-codice { max-width: 16rem; text-align: center; }
+.conc-mio a.btn { text-decoration: none; }
+.conc-mio-campo { margin-bottom: 1.25rem; }

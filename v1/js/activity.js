@@ -213,6 +213,7 @@ LogicaLab.activity = (function () {
     moveData(da.id, a);
     const db = read(), l = find(db, a);
     if (!l.avatar) { l.avatar = da.avatar; l.size = da.size; }
+    if (!l.sondaggio && da.sondaggio) l.sondaggio = da.sondaggio;      // «Come ho lavorato»
     l.n = rinumera(a);
     l.da = da.id;                                    // per misure.js: è la stessa lezione
     db.items = db.items.filter(x => x.id !== da.id);
