@@ -202,6 +202,15 @@ Il nucleo sposta gli elementi veri (id e ascoltatori restano) e sul telefono li 
 - si segna l'elemento che l'app nasconde o svuota, non un suo pezzo: fuori dal suo contenitore non lo nasconde più nessuno;
 - fuori da `.game-col` non valgono più gli stili né i tasti ascoltati lì (in Labirinti, la tastiera di «Guida il robot»).
 
+## Modalità «nomi»
+Per leggere il nome tecnico di un elemento e proporre migliorie: si aggiunge `?nomi` all'indirizzo di una pagina qualsiasi delle suite o della dashboard.
+Passando sopra un elemento, o toccandolo, compare «testo visibile · nome tecnico» (`btn-check`; senza id, la classe e il contenitore).
+Un clic, Invio o Spazio copiano «pagina · testo · nome» e non azionano il comando; Tab ed Esc funzionano come sempre.
+
+- La modalità resta nella scheda del browser anche cambiando pagina, fino a «Esci». «Nomi: accesi / spenti» permette di usare l'app senza ricaricare.
+- Non si possono nominare gli elementi nascosti, le voci di un menu a tendina di sistema e gli avvisi del browser.
+- Le suite non devono aggiungere nulla: `js/settings.js` carica `js/nomi.js` solo quando serve. Senza `?nomi` non cambia niente.
+
 ## Identità di una suite
 Ogni suite ha `shared/js/suite.js` (`LogicaLab.suite`: `nome`, `motto`, `chiave`, `chiaveFile`, `logo`, `esempio`), caricato prima di `settings.js`.
 `chiave` separa i salvataggi delle suite e non va cambiata.

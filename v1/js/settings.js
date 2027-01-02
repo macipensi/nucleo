@@ -7,6 +7,25 @@
    Tutto è salvato in localStorage, solo su questo dispositivo. */
 window.LogicaLab = window.LogicaLab || {};
 
+/* Modalità «nomi» (nomi.js): solo con ?nomi nell'indirizzo, e poi per quella scheda del browser fino a «Esci».
+   Senza, qui non succede nulla. Gli ascoltatori stanno qui, nel <head>, per arrivare prima di quelli della pagina. */
+(function () {
+  let attiva = false, src = '';
+  try {
+    attiva = /[?&]nomi(=|&|$)/.test(window.location.search) || window.sessionStorage.getItem('nomi.modo') !== null;
+    src = document.currentScript.src;
+  } catch (e) { /* niente */ }
+  if (!attiva || !src) return;
+  const passa = function (e) { if (LogicaLab.nomi) LogicaLab.nomi.evento(e); };
+  ['pointerdown', 'pointerup', 'pointercancel', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'dblclick',
+    'auxclick', 'contextmenu', 'dragstart', 'keydown', 'keyup', 'focusin'].forEach(function (t) {
+    window.addEventListener(t, passa, { capture: true, passive: false });
+  });
+  const s = document.createElement('script');
+  s.src = src.replace(/settings\.js/, 'nomi.js');
+  document.head.appendChild(s);
+})();
+
 LogicaLab.settings = (function () {
   const KEY = (((globalThis.LogicaLab || {}).suite || {}).chiave || 'logicalab') + '.settings.v1';
 
