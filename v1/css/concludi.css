@@ -114,7 +114,8 @@
 .conc-sondaggio > .ses-note { margin: 0; }
 .conc-mio { text-align: center; }
 .conc-codice { display: block; margin: .5rem 0 .75rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2.2rem; font-weight: 700; letter-spacing: .12em; }
-.conc-mio .conc-elenco { display: inline-block; text-align: left; }
+.conc-mio .conc-titolo { font-weight: 700; }                            /* Circuiti azzera titoli ed elenchi: qui si rimettono */
+.conc-mio .conc-elenco { display: inline-block; text-align: left; list-style: decimal; }
 .conc-mio .att-codice { max-width: 16rem; text-align: center; }
 .conc-mio a.btn { text-decoration: none; }
 .conc-mio-campo { margin-bottom: 1.25rem; }
