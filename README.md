@@ -16,7 +16,7 @@ Si caricano da `https://macipensi.github.io/nucleo/v1/` e non si copiano (vedi [
 
    Lancia i test del nucleo, delle tre suite e della dashboard, apre tutte le loro pagine con il nucleo del ramo, controlla che «Tutte le suite» ci sia solo
    nelle tre home, fa un mini-giro in un'app di Logica Lab, in una di Labirinti e nelle app 01 e 02 di Circuiti (inizia una sessione, in Circuiti svolge una prova, ricarica, controlla che
-   ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa), un giro che attraversa Logica Lab e Labirinti dall'ingresso con la chiave a «Concludi e cancella», ed elenca le suite che usano i file cambiati.
+   ci sia ancora e sotto la chiave giusta, anche passando da `main` al ramo e viceversa), un giro che attraversa Logica Lab e Labirinti dall'ingresso con la chiave a «Concludi e cancella», controlla che in ogni suite «Concludi lezione» mostri il dialog [finestra] voluto da `concludiSchede` in `suite.js`, a passi o a schede, e che si concluda (dove le schede sono spente le prova anche accendendole), ed elenca le suite che usano i file cambiati.
    Serve Playwright. Dura circa due minuti. **Se l'esito non è «tutto a posto», o lo script non parte, non si unisce.**
    Se nucleo e suite cambiano insieme, si può provare il ramo di una o più suite, già su GitHub e con il loro ultimo `main`; le altre restano al `main`:
 
