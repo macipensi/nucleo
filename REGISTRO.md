@@ -5,6 +5,7 @@ Una riga per ogni modifica, la più recente in alto. La procedura è nel [README
 
 | Data | Che cosa cambia | File | Suite da ricontrollare | Esito | Pull request |
 |---|---|---|---|---|---|
+| 2027-01-02 | Modalità «nomi»: con `?nomi` nell'indirizzo si leggono e si copiano i nomi tecnici degli elementi; senza non cambia nulla | `v1/js/nomi.js`, `v1/js/settings.js`, `test/nomi.test.js`, `README.md` | Logica Lab, Labirinti, Circuiti, dashboard | ESITO | PR |
 | 2026-12-31 | L'avviso «grado impegnativo» compare anche quando il grado si sceglie con pulsanti dell'app, se il loro `change` porta `detail.daUtente` (gradi Hashi di Logica Lab) | `v1/js/level-hints.js` | Logica Lab, Labirinti, Circuiti | tutto a posto, anche con il ramo di Logica Lab dei pulsanti | [33](https://github.com/macipensi/nucleo/pull/33) |
 | 2026-12-31 | Colonna di destra: un pulsante di decisione nascosto non lascia più un blocco vuoto con la sua righina | `v1/css/base.css` | Logica Lab, Labirinti, Circuiti, dashboard | tutto a posto | [32](https://github.com/macipensi/nucleo/pull/32) |
 | 2026-12-31 | Nuovo ordine della colonna di destra, spento finché una suite non scrive `colonna: true` in `suite.js`: risposte in alto, poi stato e lavoro, poi Annulla, Ricomincia e Fornisci aiuto in una riga, in fondo Mostra la soluzione e Cambia schema | `v1/js/actions-zone.js`, `v1/css/base.css`, `README.md` | Logica Lab, Labirinti, Circuiti, dashboard | tutto a posto | [31](https://github.com/macipensi/nucleo/pull/31) |
