@@ -4,6 +4,7 @@ Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (rep
 
 ## Come lavorare con prof
 - Rispondi in italiano, in modo conciso.
+- Comunicazione e lavoro tra progetti: segui metaprogetto01/comunicazione.md (privato). Se non hai quel repo, dillo a prof.
 - **Non agire senza permesso:** prima di ogni lavoro mostra per intero in chat il riassunto dei compiti, con i casi non previsti, e aspetta un ok esplicito.
 - Ramo nuovo per ogni modifica. L'unione su `main` richiede un altro ok: **ciò che arriva su `main` va subito online in tutte le suite.**
 - Distingui ciò che prof ha deciso dalle tue proposte e segnala ciò di cui non sei sicuro.
