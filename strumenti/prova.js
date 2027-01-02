@@ -324,7 +324,13 @@ async function giroDimostrazione(browser) {
   const vai = async (g, coda) => { passo = 'aprire ' + g.pagina; await pagina.goto(SITO + '/' + g.pagina + (coda || ''), { waitUntil: 'load' }); };
   const fai = async (g, gesti) => { for (const [n, gesto] of gesti) { passo = n + ' in ' + g.pagina; await gesto(pagina); } };
   try {
-    for (const g of GIRI) { await vai(g); await fai(g, [...g.inizia, ...(g.prova || [])]); }
+    const avviate = new Set();
+    for (const g of GIRI) {                                // in ogni suite la sessione si inizia una volta sola
+      const suite = g.pagina.split('/')[0];
+      await vai(g);
+      await fai(g, [...(avviate.has(suite) ? [g.inizia[0]] : g.inizia), ...(g.prova || [])]);
+      avviate.add(suite);
+    }
     await pagina.evaluate(() => sessionStorage.clear());
     const [A] = GIRI, [regole, ...inizia] = CON_IL_NUCLEO;
     await vai(A, '?demo');
