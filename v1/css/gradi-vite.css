@@ -1,0 +1,39 @@
+/* NUCLEO COMUNE delle suite (v1): si modifica solo qui, repo macipensi/nucleo. */
+/* Il menu del grado di difficoltà con la testa di vite, e la stessa vite nella scheda (js/gradi-vite.js).
+   Le teste hanno colori propri (quelli del disegno di prof), uguali in tutti i temi: l'impronta bianca sta sempre sul disco
+   scuro, quindi si legge anche in alto contrasto. La forma e il nome bastano a distinguere i gradi. */
+:root {
+  --vite-disco: #1a1a1a; --vite-impronta: #fff;
+  --vite-verde: #006c10; --vite-blu: #1757ac; --vite-ambra: #895902; --vite-grigio: #878787;
+}
+.vite { position: relative; }
+.vite__tasto {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; min-height: 44px; min-width: 11.5rem;
+  padding: .35rem .8rem; font: inherit; color: var(--text); cursor: pointer;
+  background: var(--surface); border: 2px solid var(--control-line); border-radius: 10px;
+}
+.vite__tasto:hover { background: var(--brand-soft); }
+.vite__tasto:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vite__freccia { width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.vite__lista {
+  position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 100%; margin: 0; padding: .3rem; list-style: none;
+  background: var(--surface); color: var(--text); border: 2px solid var(--control-line); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+.vite__lista[hidden] { display: none; }
+.vite__lista--su { top: auto; bottom: calc(100% + 4px); }
+.vite__voce { display: flex; align-items: center; gap: .6rem; white-space: nowrap; }
+.vite__lista .vite__voce { min-height: 44px; padding: .3rem .6rem; border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
+.vite__lista .vite__voce[aria-selected="true"] { background: var(--brand-soft); font-weight: 700; }
+.vite__lista .vite__voce.is-attiva { border-color: var(--text); }
+.vite__posto { display: flex; flex: none; }
+.vite__testa { width: 28px; height: 28px; flex: none; }
+.vite__testa--verde .vite__fondo { fill: var(--vite-verde); }
+.vite__testa--blu .vite__fondo { fill: var(--vite-blu); }
+.vite__testa--ambra .vite__fondo { fill: var(--vite-ambra); }
+.vite__testa--grigio .vite__fondo { fill: var(--vite-grigio); }
+.vite__disco { fill: var(--vite-disco); }
+.vite__impronta { fill: var(--vite-impronta); }
+#level.vite-origine { display: none; }
+/* Nella scheda la vite sta prima del nome, centrata. */
+.grade-info > summary > .vite__posto { margin-right: .6rem; align-self: center; }

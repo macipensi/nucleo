@@ -26,7 +26,7 @@ Parti comuni delle suite Logica Lab, Labirinti e Circuiti e della dashboard (rep
 - Le app 01 e 02 di Circuiti prendono da qui testata, sessione, dialog [finestre] e resoconto: una modifica arriva subito anche lì.
 - La lezione (`avatar.js` e `default-lesson-ui.js`) si aggancia alla scheda della sessione, e `misure.js` conta le aperture di «Come si usa» da `.ll-rules-btn` (`layout.js`): se cambi struttura, id o classi, vanno ricontrollati.
 - Le pagine aperte in locale caricano il nucleo pubblicato: per provare le modifiche serve `strumenti/prova.js`.
-- 12 file di `v1/js/` non hanno test: `actions-zone`, `avatar`, `certificate`, `default-lesson-ui`, `grade-info`, `header`, `layout`, `level-hints`, `personalizza`, `session-ui`, `tiles`, `ui`. Se li cambi, prova a mano ciò che hai toccato.
+- 13 file di `v1/js/` non hanno test: `actions-zone`, `avatar`, `certificate`, `default-lesson-ui`, `grade-info`, `gradi-vite`, `header`, `layout`, `level-hints`, `personalizza`, `session-ui`, `tiles`, `ui`. Se li cambi, prova a mano ciò che hai toccato.
 - `tiles-core.js`: con obiettivi oltre 40 prove le tessere più vecchie non vengono disegnate. Noto, da correggere solo su richiesta.
 
 ## A fine lavoro

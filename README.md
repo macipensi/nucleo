@@ -154,6 +154,23 @@ La prima volta che si apre in un browser dopo il passaggio, una suite cancella l
 vuota e nascosta, ogni suite può riempirla da un proprio file. Il riempimento va fatto dopo che `tiles.js` ha creato la colonna
 (per esempio con `setTimeout` dentro `DOMContentLoaded`). Sul telefono «Mostra dettagli» mette la classe `tiles--aperta` su `.tiles`.
 
+## Viti dei gradi
+`js/gradi-vite.js` e `css/gradi-vite.css`: al posto del selettore `#level`, un menu con una testa di vite davanti a ogni grado, e la stessa vite
+nella scheda del grado. Passeggiata: piatta; Sfida: Phillips; Impresa: Allen; Leggenda: Torx. Aspetto e colori sono provvisori.
+Li carica solo la pagina che li include; le altre non cambiano.
+
+    <link rel="stylesheet" href="https://macipensi.github.io/nucleo/v1/css/gradi-vite.css">   <!-- dopo i fogli del nucleo -->
+    …
+    <script src="https://macipensi.github.io/nucleo/v1/js/level-hints.js"></script>
+    <script src="https://macipensi.github.io/nucleo/v1/js/grade-info.js"></script>
+    <script src="https://macipensi.github.io/nucleo/v1/js/gradi-vite.js"></script>           <!-- dopo questi due -->
+
+- Il disegno si sceglie dal **testo della voce** di `#level`, che deve essere il solo nome del grado.
+- `#level` resta nella pagina, nascosto: l'app continua a leggere e scrivere il suo `value` e ad ascoltare `change`.
+- I tasti premuti sul menu non arrivano al resto della pagina (frecce, Invio, lettere), come con il selettore del browser.
+- `LogicaLab.vite.disegno('Sfida')` dà il solo disegno di una vite, anche senza `#level`; serve comunque il foglio di stile.
+- Una suite che ha una sua copia la **sostituisce**: caricarle entrambe dà due menu.
+
 ## Pausa tra due schemi
 `LogicaLab.pausa(mostra)`, in `js/layout.js`: lo spazio dello schema resta vuoto per 1 secondo, poi parte `mostra()`, che disegna lo schema nuovo.
 La durata è scritta solo lì. Serve `#board-wrap`: senza, `mostra()` parte subito.
