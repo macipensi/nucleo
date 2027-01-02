@@ -189,6 +189,7 @@ async function apriContesto(browser, stato) {
     }
     let corpo = fs.readFileSync(file);
     if (stato.schede && p.endsWith('/shared/js/suite.js')) corpo = corpo + '\n;LogicaLab.suite.concludiSchede = true;';
+    if (stato.sondaggio && p.endsWith('/shared/js/suite.js')) corpo = corpo + '\n;LogicaLab.suite.sondaggio = true;';
     return rotta.fulfill({ body: corpo, contentType: TIPI[path.extname(file)] || 'application/octet-stream' });
   });
   const pagina = await contesto.newPage();
@@ -326,14 +327,30 @@ async function giroTraSuite(browser) {
   return { titolo: 'Giro tra due suite: ' + nome(A) + ' e ' + nome(B) + (insieme ? ', con la lezione comune' : ', ognuna per conto suo'), guai };
 }
 
+/* «Come ho lavorato»: si risponde a una domanda, poi il codice, reinserito nelle «Impostazioni», deve ridare la stessa risposta.
+   Parte dal dialog «Concludi lezione» aperto e lascia tutto chiuso. */
+const SONDAGGIO = ['rispondere a «Come ho lavorato» e reinserire il codice', async p => {
+  await p.click('#conc-scheda-sondaggio');
+  await p.click('input[name="conc-domanda-0"] >> nth=1');
+  const codice = await p.locator('.conc-codice').textContent();
+  await p.keyboard.press('Escape');
+  await p.click('#ll-open-settings');
+  await p.fill('#set-mio-codice', codice.toLowerCase());
+  await p.click('button:has-text("Usa il codice")');
+  if (!await p.locator('input[name="conc-domanda-0"] >> nth=1').isChecked()) throw new Error('il codice reinserito non ridà la stessa risposta');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+}];
+
 /* ---------- «Concludi lezione» in ogni suite ---------- */
 /* Una lezione con la chiave e una sessione, poi «Concludi e cancella» con il dialog che la suite ha davvero. Se è a schede si apre ogni scheda
-   e si guarda che il resoconto sia largo 1200 px. Dove le schede sono spente si rifà anche accendendole per finta. */
+   e si guarda che il resoconto sia largo 1200 px. Dove le schede sono spente si rifà anche accendendole per finta.
+   Con le schede si accende per prova anche il sondaggio (`sondaggio: true` in suite.js). */
 async function giroConcludi(browser) {
   const guai = [], provati = [];
   async function giro(g, accese) {
     const suite = g.pagina.split('/')[0];
-    const stato = Object.assign(nuovoStato(NUCLEO), { schede: accese });
+    const stato = Object.assign(nuovoStato(NUCLEO), { schede: accese, sondaggio: true });
     const { contesto, pagina } = await apriContesto(browser, stato);
     let passo = 'aprire la pagina', schede = accese;
     const fai = async gesti => { for (const [n, gesto] of gesti) { passo = n; await gesto(pagina); } };
@@ -354,6 +371,7 @@ async function giroConcludi(browser) {
           await pagina.click('#conc-scheda-' + scheda);
           if (scheda === 'lezione') await striscia();
         }
+        await fai([SONDAGGIO, premi, riconosci]);
       }
       await fai(chiudi);
       if (await pagina.evaluate(() => LogicaLab.session.list().length)) stato.errori.push('dopo «Concludi e cancella» la sessione resta');

@@ -74,7 +74,39 @@
       ? 'Sei nella lezione della classe ' + a.classe + '. Per finirla usa «Concludi lezione». Una chiave diversa ne inizia un\u2019altra.'
       : 'Scrivi la chiave che ti dà l\u2019insegnante. Senza chiave puoi allenarti lo stesso.',
     'Entra nella lezione', (chiave, r) => { if (r.chiedi) chiediDiChi(r.chiedi, chiave); else entrata(true); }).form);
+    if ((LL.suite || {}).sondaggio && LL.activityCode && LL.activityReport) box.appendChild(mioCodice());
     return box;
+  }
+  /* «Il mio codice»: riapre il sondaggio «Come ho lavorato» (activity-report.js). */
+  function mioCodice() {
+    const f = el('form', 'stack conc-mio-campo');
+    f.noValidate = true;
+    const campo = el('div', 'field');
+    const lab = el('label', '', 'Il mio codice (facoltativo)');
+    lab.htmlFor = 'set-mio-codice';
+    const inp = el('input', 'text-input lesson-key');
+    inp.id = 'set-mio-codice'; inp.type = 'text'; inp.maxLength = 20; inp.autocomplete = 'off'; inp.spellcheck = false;
+    inp.setAttribute('autocapitalize', 'characters');
+    const help = el('p', 'field__help', 'Se ne hai uno su Google Keep, incollalo qui per rivedere le tue risposte di «Come ho lavorato».');
+    help.id = 'set-mio-codice-aiuto';
+    inp.setAttribute('aria-describedby', help.id);
+    campo.append(lab, inp, help);
+    const ok = el('button', 'btn btn--outline', 'Usa il codice');
+    ok.type = 'submit';
+    const row = el('div', 'row');
+    row.appendChild(ok);
+    const esito = el('p', 'field__help');
+    esito.setAttribute('role', 'status');
+    f.append(campo, row, esito);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const letto = LL.activityCode.sondaggio.parse(inp.value);
+      esito.textContent = letto ? '' : 'Questo codice non è giusto: ha 6 caratteri e comincia con S. Controllalo.';
+      if (!letto) { inp.focus(); return; }
+      inp.value = '';
+      LL.activityReport.sondaggio(letto);
+    });
+    return f;
   }
   const dialogo = UI.dialog;
   UI.dialog = function (titolo, corpo, opzioni) {
