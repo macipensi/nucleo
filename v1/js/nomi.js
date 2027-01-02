@@ -21,7 +21,7 @@
   const pulito = s => String(s || '').replace(/\s+/g, ' ').trim();
   const corto = s => (s.length > 60 ? s.slice(0, 59) + '…' : s);
   /* Gli id che settings.js crea a caso non servono a nessuno: cambiano a ogni apertura. */
-  const idUtile = el => (el.id && !/^set-(?=[a-z0-9]*\d)[a-z0-9]{6}$/.test(el.id) ? el.id : '');
+  const idUtile = el => (el.id && !/^set-[a-z0-9]{6}$/.test(el.id) ? el.id : '');
 
   function nomeDi(el) {
     const id = idUtile(el);

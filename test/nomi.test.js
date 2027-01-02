@@ -17,7 +17,7 @@ assert.strictEqual(nomi.etichetta(el('button', { id: 'btn-check' }, '  Controlla
 const zona = el('div', { id: 'board' });
 assert.strictEqual(nomi.etichetta(el('g', { 'data-key': 'b3' }, '', el('svg', null, '', zona))), 'g[data-key=b3] in board');
 assert.strictEqual(nomi.etichetta(el('button', { class: 'btn  btn--primary' }, 'Avanti')), 'Avanti · .btn.btn--primary');
-assert.strictEqual(nomi.nomeDi(el('input', { id: 'set-a1b2c3', type: 'checkbox' }, '', el('div', { class: 'field' }))), 'input[type=checkbox] in .field', 'un id creato a caso non si mostra');
+assert.strictEqual(nomi.nomeDi(el('input', { id: 'set-qnammg', type: 'checkbox' }, '', el('div', { class: 'field' }))), 'input[type=checkbox] in .field', 'un id creato a caso non si mostra');
 assert.strictEqual(nomi.nomeDi(el('input', { id: 'set-lezione' })), 'set-lezione');
 assert.strictEqual(nomi.testoDi(el('div', null, 'x'.repeat(200))), '', 'un riquadro lungo non ha testo');
 assert.strictEqual(nomi.testoDi(el('button', null, 'x'.repeat(200))).length, 60);
