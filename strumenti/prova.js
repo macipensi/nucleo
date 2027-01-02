@@ -10,7 +10,7 @@
    2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori, e «Tutte le suite» c'è solo nelle loro home;
    3. mini-giro: una sessione iniziata (in Circuiti anche con una prova svolta) si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
    4. giro tra due suite: ingresso con la chiave, una sessione in Logica Lab e una in Labirinti, «Concludi e cancella»;
-      e con ?demo nell'indirizzo i dati salvati non cambiano;
+      e con ?demo nell'indirizzo i dati salvati non cambiano; «Concludi lezione» a schede, acceso per prova, si apre e cancella;
    5. elenco delle suite che usano i file cambiati, per REGISTRO.md.
    Le pagine si aprono al loro indirizzo vero, ma ogni file viene letto dal disco: i siti pubblicati non sono toccati.
    Esce con 0 se si può unire, 1 se qualcosa non va, 2 se i controlli non possono partire. */
@@ -174,7 +174,9 @@ async function apriContesto(browser, stato) {
       stato.errori.push('file mancante: ' + p);
       return rotta.fulfill({ status: 404, body: '' });
     }
-    return rotta.fulfill({ body: fs.readFileSync(file), contentType: TIPI[path.extname(file)] || 'application/octet-stream' });
+    let corpo = fs.readFileSync(file);
+    if (stato.schede && p.endsWith('/shared/js/suite.js')) corpo = corpo + '\n;LogicaLab.suite.concludiSchede = true;';
+    return rotta.fulfill({ body: corpo, contentType: TIPI[path.extname(file)] || 'application/octet-stream' });
   });
   const pagina = await contesto.newPage();
   pagina.setDefaultTimeout(5000);
@@ -311,6 +313,38 @@ async function giroTraSuite(browser) {
   return { titolo: 'Giro tra due suite: ' + nome(A) + ' e ' + nome(B) + (insieme ? ', con la lezione comune' : ', ognuna per conto suo'), guai };
 }
 
+/* ---------- «Concludi lezione» a schede ---------- */
+/* Lo accende ogni suite in suite.js (`concludiSchede: true`): qui si accende per finta in Logica Lab e in Labirinti, si apre ogni scheda,
+   si guarda che il resoconto sia largo 1200 px e che «Concludi e cancella» tolga le sessioni. */
+async function giroSchede(browser) {
+  const guai = [];
+  for (const g of GIRI.slice(0, 2)) {
+    const stato = Object.assign(nuovoStato(NUCLEO), { schede: true });
+    const { contesto, pagina } = await apriContesto(browser, stato);
+    let passo = 'aprire la pagina';
+    const striscia = async () => { if (await pagina.locator('.conc-striscia').evaluate(c => c.width) !== 1200) stato.errori.push('il resoconto non è largo 1200 px'); };
+    try {
+      await pagina.goto(SITO + '/' + g.pagina, { waitUntil: 'load' });
+      const [regole, ...inizia] = CON_IL_NUCLEO;
+      for (const [n, gesto] of [regole, ...ENTRA, ...inizia, CONCLUDI[0]]) { passo = n; await gesto(pagina); }
+      passo = 'guardare la scheda «Sessioni»';
+      await striscia();
+      for (const scheda of ['lezione', 'dati', 'conferma']) {
+        passo = 'aprire la scheda «' + scheda + '»';
+        await pagina.click('#conc-scheda-' + scheda);
+        if (scheda === 'lezione') await striscia();
+      }
+      const [n, gesto] = CONCLUDI[CONCLUDI.length - 1];
+      passo = n;
+      await gesto(pagina);
+      if (await pagina.evaluate(() => LogicaLab.session.list().length)) stato.errori.push('dopo «Concludi e cancella» la sessione resta');
+    } catch (e) { stato.errori.push('non riesco a ' + passo + ' (' + e.message.split('\n')[0] + ')'); }
+    await contesto.close();
+    if (stato.errori.length) guai.push(g.pagina + ': ' + unaVolta(stato.errori));
+  }
+  return { titolo: '«Concludi lezione» a schede, acceso in Logica Lab e Labirinti', guai };
+}
+
 /* ---------- Dimostrazione (?demo) ---------- */
 /* Con qualcosa già salvato in tutte le app del mini-giro, si rifà tutto in dimostrazione, lezione con la chiave e «Concludi e cancella»
    compresi: alla fine ciò che era salvato deve essere identico. Poi «Esci». */
@@ -387,7 +421,7 @@ function daRicontrollare(usatiDa) {
     if (diversi(RAMI).length) console.log('Con questi rami delle suite: ' + diversi(RAMI).join(', ') + '. Le altre sono al main.');
     console.log('Controlli in corso: circa due minuti.');
     /* Prima il browser, poi i test: insieme si rallentano e le attese del mini-giro potrebbero scadere. */
-    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser), giroDimostrazione(browser)]), await eseguiTest()];
+    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser), giroDimostrazione(browser), giroSchede(browser)]), await eseguiTest()];
     esiti.forEach(e => {
       console.log((e.guai.length ? 'KO  ' : 'ok  ') + e.titolo);
       e.guai.sort().forEach(g => console.log('    - ' + g));

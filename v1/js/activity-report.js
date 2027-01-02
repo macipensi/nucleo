@@ -159,7 +159,29 @@ LogicaLab.activityReport = (function () {
     try { sessionStorage.setItem(SALVATI_KEY, JSON.stringify(x)); } catch (e) { /* ignora */ }
   }
 
+  function concludiECancella(id) {
+    try { sessionStorage.setItem(FATTO_KEY, '1'); sessionStorage.removeItem(SALVATI_KEY); } catch (e) { /* ignora */ }
+    LogicaLab.misure.cancella();     // prima di remove(): le altre schede si ricaricano quando cambia la lezione
+    A().remove(id, true);
+    location.reload();               // subito: la pagina ha ancora in memoria la partita dell'attività
+  }
+
+  /* Che cosa contengono i dati (consegna.js). */
+  function elencoDati(t) {
+    const ul = el('ul', 'conc-elenco');
+    ['per ogni prova: app, grado, schema, esito e tempo, anche quello prima del primo clic',
+      'mosse, errori, annullamenti, ricominciamenti e aiuti chiesti',
+      'quante volte ' + t('hai', 'avete') + ' aperto «Come si usa» e le regole, e i clic a vuoto',
+      'se la prova è la prima in quell\u2019app, rifatta o ripresa',
+      'misura della finestra e uso di mouse, tocco o tastiera',
+      'giorno, versioni della suite e delle app, eventuali errori tecnici',
+      'la chiave di lezione, se c\u2019è, e un numero casuale che serve a riconoscere le copie'
+    ].forEach(v => ul.appendChild(el('li', '', v)));
+    return ul;
+  }
+
   function open(id) {
+    if (LogicaLab.certificate && LogicaLab.certificate.nuove && LogicaLab.certificate.nuove()) { apriSchede(id); return; }
     const a = A().list().filter(x => x.id === id)[0];
     if (!a) return;
     const coppia = () => A().who(id).pair;          // può cambiare da un «Resoconto di sessione» aperto al passo 1
@@ -261,21 +283,12 @@ LogicaLab.activityReport = (function () {
     function passo2() {
       const C = LogicaLab.consegna, ci = C.ciSonoDati();
       const come = statoSalvato(stato.salvati.dati, C.impronta());
-      const ul = el('ul', 'conc-elenco');
-      ['per ogni prova: app, grado, schema, esito e tempo, anche quello prima del primo clic',
-        'mosse, errori, annullamenti, ricominciamenti e aiuti chiesti',
-        'quante volte ' + t('hai', 'avete') + ' aperto «Come si usa» e le regole, e i clic a vuoto',
-        'se la prova è la prima in quell\u2019app, rifatta o ripresa',
-        'misura della finestra e uso di mouse, tocco o tastiera',
-        'giorno, versioni della suite e delle app, eventuali errori tecnici',
-        'la chiave di lezione, se c\u2019è, e un numero casuale che serve a riconoscere le copie'
-      ].forEach(v => ul.appendChild(el('li', '', v)));
       const senzaNomi = el('p');
       senzaNomi.appendChild(el('strong', '', 'Non contengono nomi.'));
       return {
         spiega: ['Servono a chi prepara le app, per capire che cosa migliorare. Non sono un voto e non sono il resoconto.',
           'Facoltativo: ' + t('copia i dati e incollali', 'copiate i dati e incollateli') + ' nel modulo su Classroom.'],
-        corpo: [el('h4', 'conc-titolo', 'Che cosa contengono i dati'), ul, senzaNomi,
+        corpo: [el('h4', 'conc-titolo', 'Che cosa contengono i dati'), elencoDati(t), senzaNomi,
           ci ? C.riquadro({
             classe: 'btn btn--primary btn--big', coppia: coppia(),
             stato: { si: 'Dati già copiati.', vecchio: 'Dopo la copia ci sono state altre prove: per averle tutte, ' + t('copia', 'copiate') + ' di nuovo i dati.', no: '' }[come],
@@ -358,17 +371,241 @@ LogicaLab.activityReport = (function () {
         spiega: 'Concludendo la lezione si cancellano da questo computer le sue sessioni, le partite a metà, i progressi e i dati delle prove' + (A().altre().length ? ', in tutte le suite' : '') + '. Non si può tornare indietro.',
         corpo: [ul.children.length ? ul : null, el('p', 'ses-note', (ul.children.length ? 'Sono facoltativi: ' + t('puoi', 'potete') + ' concludere anche senza. ' : '') +
           'I file già scaricati non si cancellano: restano sul computer.')],
-        pulsanti: [btn('Indietro', 'btn', () => vai(3)), btn('Concludi e cancella', 'btn btn--primary', () => {
-          try { sessionStorage.setItem(FATTO_KEY, '1'); sessionStorage.removeItem(SALVATI_KEY); } catch (e) { /* ignora */ }
-          LogicaLab.misure.cancella();     // prima di remove(): le altre schede si ricaricano quando cambia la lezione
-          A().remove(id, true);
-          location.reload();               // subito: la pagina ha ancora in memoria la partita dell'attività
-        })]
+        pulsanti: [btn('Indietro', 'btn', () => vai(3)), btn('Concludi e cancella', 'btn btn--primary', () => concludiECancella(id))]
       };
     }
 
     dlg = LogicaLab.ui.dialog('Concludi la lezione', null, { spiega: null, noBackdropClose: true });
     vai(1);
+  }
+
+  /* ---------- Il dialog [finestra] a schede ----------
+     Acceso solo nelle suite con `concludiSchede: true` in suite.js: prende il posto dei quattro passi qui sopra.
+     Schede come in «Come si usa», in qualsiasi ordine; il resoconto è la striscia di certificate.js. Si cancella solo da «Conferma». */
+  function apriSchede(id) {
+    const a = A().list().filter(x => x.id === id)[0];
+    if (!a) return;
+    const Ce = LogicaLab.certificate;
+    const coppia = () => A().who(id).pair;
+    const t = (uno, molti) => (coppia() ? molti : uno);
+    const stato = { scheda: 'sessioni', sessione: 0, nome: A().who(id).name, salvati: leggiSalvati(id) };
+    const salva = (che, impronta) => { stato.salvati[che] = impronta; segnaSalvato(id, che, impronta); };
+    const sessioni = () => percorso(id).sessioni;
+    const impronta = sum => JSON.stringify(Ce.righeDi([sum]));
+    const copiate = () => sessioni().filter(x => stato.salvati['s:' + x.sum.id] === impronta(x.sum));
+    const SCHEDE = [
+      { id: 'sessioni', nome: 'Sessioni', segno: () => LogicaLab.ui.simbolo('sessione'), fatta: () => copiate().length > 0 },
+      { id: 'lezione', nome: 'Lezione', segno: () => LogicaLab.ui.simbolo('lezione'), fatta: () => statoSalvato(stato.salvati.resoconto, codice(id)) === 'si' },
+      { id: 'dati', nome: 'Dati per le app', segno: () => el('span', 'conc-tondo', '≡'), fatta: () => statoSalvato(stato.salvati.dati, LogicaLab.consegna.impronta()) === 'si' },
+      { id: 'conferma', nome: 'Conferma', segno: () => el('span', 'conc-tondo', '✓'), fatta: () => false }
+    ];
+    let dlg;
+
+    const lista = el('div', 'conc-schede');
+    lista.setAttribute('role', 'tablist');
+    lista.setAttribute('aria-orientation', 'vertical');
+    lista.setAttribute('aria-label', 'Parti della chiusura');
+    const pannello = el('div', 'conc-pannello');
+    pannello.id = 'conc-pannello';
+    pannello.setAttribute('role', 'tabpanel');
+
+    /* Frecce, Inizio e Fine dentro un elenco di tab. */
+    function frecce(elenco, scegli) {
+      elenco.addEventListener('keydown', e => {
+        const tab = Array.from(elenco.querySelectorAll('[role="tab"]'));
+        const ora = tab.indexOf(document.activeElement);
+        const passi = { ArrowDown: ora + 1, ArrowRight: ora + 1, ArrowUp: ora - 1, ArrowLeft: ora - 1, Home: 0, End: tab.length - 1 };
+        if (ora < 0 || !(e.key in passi)) return;
+        e.preventDefault();
+        scegli((passi[e.key] + tab.length) % tab.length);
+      });
+    }
+
+    SCHEDE.forEach((s, n) => {
+      const b = btn('', 'conc-scheda', () => vai(s.id));
+      b.id = 'conc-scheda-' + s.id;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', 'conc-pannello');
+      const segno = s.segno();
+      segno.setAttribute('aria-hidden', 'true');
+      const fatta = el('span', 'conc-fatta', ' ✓');
+      fatta.setAttribute('aria-hidden', 'true');
+      b.append(segno, el('span', 'conc-nome', s.nome), fatta, el('span', 'conc-solo-voce'));
+      lista.appendChild(b);
+    });
+    frecce(lista, n => { vai(SCHEDE[n].id); lista.children[n].focus(); });
+
+    function spunte() {
+      SCHEDE.forEach((s, n) => {
+        const b = lista.children[n], si = s.fatta();
+        b.querySelector('.conc-fatta').hidden = !si;
+        b.querySelector('.conc-solo-voce').textContent = si ? ', già copiato' : '';
+        b.setAttribute('aria-selected', String(s.id === stato.scheda));
+        b.tabIndex = s.id === stato.scheda ? 0 : -1;
+      });
+    }
+
+    function testaSinistra(etichetta, testi) {
+      const quando = new Date(a.startedAt).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }) + (a.classe ? ' · classe ' + a.classe : '');
+      return [el('p', 'conc-quando', quando), el('h3', 'conc-etichetta', etichetta)].concat(testi.map(x => el('p', '', x)));
+    }
+
+    /* Ogni scheda restituisce { etichetta, testi, corpo, pulsanti }. */
+    function vai(quale, dalPiede) {
+      stato.scheda = quale;
+      const p = { sessioni: schedaSessioni, lezione: schedaLezione, dati: schedaDati, conferma: schedaConferma }[quale]();
+      pannello.replaceChildren(...p.corpo.filter(Boolean));
+      pannello.setAttribute('aria-labelledby', 'conc-scheda-' + quale);
+      dlg.imposta({ spiega: testaSinistra(p.etichetta, p.testi), pulsanti: p.pulsanti });
+      dlg.querySelector('.ll-libro__corpo').scrollTop = 0;
+      spunte();
+      if (dalPiede) dlg.querySelector('#conc-scheda-' + quale).focus();
+    }
+    const avanti = (a2, nome) => btn('Avanti: ' + nome, 'btn btn--primary', () => vai(a2, true));
+    const indietro = a2 => btn('Indietro', 'btn', () => vai(a2, true));
+    function nota() { const n = el('p', 'ses-note'); n.setAttribute('role', 'status'); return n; }
+    function copia(canvas, n, fatta) {
+      Ce.copiaImmagine(canvas, ok => {
+        n.textContent = ok ? 'Immagine copiata: ' + t('incollala nella tua', 'incollatela nella vostra') + ' presentazione.' : Ce.NON_COPIATA;
+        if (ok) fatta();
+      });
+    }
+
+    function schedaSessioni() {
+      const tutte = sessioni();
+      const testi = [t('Rivedi', 'Rivedete') + ' le sessioni di questa lezione, una alla volta. Se ' + t('vuoi, copia', 'volete, copiate') +
+        ' il resoconto di una sessione nella ' + t('tua', 'vostra') + ' presentazione.'];
+      const poi = avanti('lezione', 'Lezione');
+      if (!tutte.length) return { etichetta: 'Le sessioni', testi: testi, corpo: [el('p', 'ses-note', 'In questa lezione non ci sono ancora sessioni.')], pulsanti: [poi] };
+      const i = Math.min(stato.sessione, tutte.length - 1), x = tutte[i], sum = x.sum;
+      const tabs = el('div', 'conc-sessioni');
+      tabs.setAttribute('role', 'tablist');
+      tabs.setAttribute('aria-label', 'Sessioni della lezione');
+      const scegli = n => { stato.sessione = n; vai('sessioni'); dlg.querySelector('#conc-ses-tab-' + n).focus(); };
+      tutte.forEach((y, n) => {
+        const b = btn((y.sum.apps.length === 1 ? y.sum.apps[0].title : titolo(y.sum)) + ' · ' + S().clockText(y.sum.startedAt), 'tab', () => scegli(n));
+        b.id = 'conc-ses-tab-' + n;
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(n === i));
+        b.tabIndex = n === i ? 0 : -1;
+        tabs.appendChild(b);
+      });
+      frecce(tabs, scegli);
+      const canvas = Ce.anteprima('Anteprima del resoconto di sessione');
+      const disegna = () => {
+        const dati = { tipo: 'sessione', inizio: sum.startedAt, nome: sum.name || stato.nome, classe: a.classe, righe: Ce.righeDi([sum]), frase: Ce.frase(sum.id), pair: coppia() };
+        Ce.caricaLoghi(dati.righe, disegna);
+        Ce.drawStriscia(canvas, dati);
+      };
+      disegna();
+      const n = nota();
+      const salvata = () => { salva('s:' + sum.id, impronta(sum)); S().markCertDownloaded(sum.id); spunte(); };
+      const premi = S().traguardi(sum.id).map(tr => btn('★ Traguardo ' + tr.fasciaNome, 'btn', () => Ce.openTraguardo({ id: sum.id, app: tr.app, fascia: tr.fascia })));
+      const riga = el('div', 'conc-riga');
+      riga.append(...premi);
+      return {
+        etichetta: 'Le ' + t('tue', 'vostre') + ' sessioni', testi: testi,
+        corpo: [tabs, canvas, Ce.campoFrase(sum.id, coppia(), disegna), premi.length ? riga : null, n],
+        pulsanti: [btn('Scarica PNG', 'btn', () => { Ce.scaricaImmagine(canvas, 'resoconto-sessione-' + A().suite(sum.suite).chiaveFile + '.png'); salvata(); }),
+          btn('Copia immagine', 'btn', () => copia(canvas, n, salvata)), poi]
+      };
+    }
+
+    function schedaLezione() {
+      const p = percorso(id), cod = codice(id);
+      const f = el('div', 'field');
+      const lab = el('label', '', t('Il tuo nome sul resoconto', 'I vostri nomi sul resoconto'));
+      lab.htmlFor = 'conc-nome';
+      const inp = el('input', 'text-input');
+      inp.id = 'conc-nome'; inp.type = 'text'; inp.maxLength = 70; inp.autocomplete = 'off'; inp.value = stato.nome;
+      f.append(lab, inp);
+      const canvas = Ce.anteprima('Anteprima del resoconto di lezione');
+      const disegna = () => {
+        const dati = { tipo: 'lezione', inizio: a.startedAt, sessioni: p.sessioni.length, nome: stato.nome, classe: a.classe,
+          righe: Ce.righeDi(p.sessioni.map(x => x.sum)), frase: Ce.frase('L:' + id), pair: coppia() };
+        Ce.caricaLoghi(dati.righe, disegna);
+        Ce.drawStriscia(canvas, dati);
+      };
+      inp.addEventListener('input', () => { stato.nome = inp.value; disegna(); });
+      disegna();
+      const n = nota();
+      const salvato = () => { salva('resoconto', cod); spunte(); };
+      const area = el('textarea', 'text-input att-codice');
+      area.setAttribute('aria-label', 'Codice del resoconto, senza nomi');
+      area.readOnly = true; area.rows = 3; area.value = cod; area.hidden = true;
+      area.addEventListener('copy', salvato);
+      const riga = el('div', 'conc-riga');
+      riga.append(btn('Scarica PNG', 'btn', () => { Ce.scaricaImmagine(canvas, 'resoconto-lezione-palestra-di-logica.png'); salvato(); }),
+        btn('Copia il codice del resoconto', 'btn', () => {
+          /* Se il browser non permette di copiare, il codice compare selezionato: basta Ctrl+C. */
+          const aMano = () => { area.hidden = false; area.focus(); area.select(); n.textContent = 'Il codice è selezionato: ' + t('copialo', 'copiatelo') + ' con Ctrl+C (Cmd+C sul Mac).'; };
+          if (!navigator.clipboard) { aMano(); return; }
+          navigator.clipboard.writeText(cod).then(() => { salvato(); n.textContent = 'Codice copiato.'; }, aMano);
+        }));
+      return {
+        etichetta: 'Il biglietto di uscita',
+        testi: ['Riassume tutte le sessioni di oggi. ' + t('Copialo e incollalo nella tua', 'Copiatelo e incollatelo nella vostra') + ' presentazione.',
+          'Il file scaricato resta su questo computer, di solito nella cartella Download, anche a lezione conclusa.'],
+        corpo: [f, canvas, Ce.campoFrase('L:' + id, coppia(), disegna), riga, area, n],
+        pulsanti: [indietro('sessioni'), btn('Copia immagine', 'btn', () => copia(canvas, n, salvato)), avanti('dati', 'Dati per le app')]
+      };
+    }
+
+    function schedaDati() {
+      const C = LogicaLab.consegna, ci = C.ciSonoDati();
+      const come = statoSalvato(stato.salvati.dati, C.impronta());
+      const senzaNomi = el('p');
+      senzaNomi.appendChild(el('strong', '', 'Non contengono nomi.'));
+      return {
+        etichetta: 'Aiuta a migliorare le app',
+        testi: ['Servono a chi prepara le app, per capire che cosa migliorare. Non sono un voto e non sono il resoconto.',
+          'Facoltativo: ' + t('copia i dati e incollali', 'copiate i dati e incollateli') + ' nel modulo su Classroom.'],
+        corpo: [el('h4', 'conc-titolo', 'Che cosa contengono i dati'), elencoDati(t), senzaNomi,
+          ci ? C.riquadro({
+            classe: 'btn btn--outline btn--big', coppia: coppia(),
+            stato: { si: 'Dati già copiati.', vecchio: 'Dopo la copia ci sono state altre prove: per averle tutte, ' + t('copia', 'copiate') + ' di nuovo i dati.', no: '' }[come],
+            copiati: () => { salva('dati', C.impronta()); spunte(); }
+          }) : el('p', 'ses-note', 'Non ci sono ancora dati da copiare.')],
+        pulsanti: [indietro('lezione'), avanti('conferma', 'Conferma')]
+      };
+    }
+
+    function voce(come, testi, scheda) {
+      const li = el('li', come === 'si' ? 'conc-ok' : ''), centro = el('div');
+      const segno = el('span', 'conc-segno', come === 'si' ? '✓' : '!');
+      segno.setAttribute('aria-hidden', 'true');
+      centro.appendChild(el('strong', '', testi[come]));
+      if (come !== 'si') centro.append(testi.poi);
+      li.append(segno, centro);
+      if (come !== 'si') li.appendChild(btn('Vai a «' + SCHEDE.filter(s => s.id === scheda)[0].nome + '»', 'btn', () => vai(scheda, true)));
+      return li;
+    }
+
+    function schedaConferma() {
+      const C = LogicaLab.consegna, ul = el('ul', 'conc-esiti'), ho = t('Hai', 'Avete'), non = t('Non hai', 'Non avete');
+      if (sessioni().some(x => x.conti.provate)) ul.appendChild(voce(statoSalvato(stato.salvati.resoconto, codice(id)), {
+        si: ho + ' copiato il resoconto di lezione.', no: non + ' copiato il resoconto di lezione.',
+        vecchio: 'Dopo aver copiato il resoconto di lezione ' + t('hai', 'avete') + ' lavorato ancora.',
+        poi: 'Dopo la cancellazione non si potrà più avere.'
+      }, 'lezione'));
+      if (C.daCopiare()) ul.appendChild(voce(statoSalvato(stato.salvati.dati, C.impronta()), {
+        si: ho + ' copiato i dati della lezione.', no: non + ' copiato i dati della lezione.',
+        vecchio: 'Dopo aver copiato i dati ' + t('hai', 'avete') + ' fatto altre prove.', poi: 'Dopo la cancellazione non si potranno più copiare.'
+      }, 'dati'));
+      return {
+        etichetta: 'Prima di cancellare',
+        testi: ['Si cancellano da questo computer le sessioni della lezione, le partite a metà, i progressi e i dati delle prove' +
+          (A().altre().length ? ', in tutte le suite' : '') + '. Non si può tornare indietro.'],
+        corpo: [ul.children.length ? ul : null, el('p', 'ses-note', (ul.children.length ? 'Sono facoltativi: ' + t('puoi', 'potete') + ' concludere anche senza. ' : '') +
+          'I file già scaricati non si cancellano: restano sul computer.')],
+        pulsanti: [indietro('dati'), btn('Concludi e cancella', 'btn btn--primary', () => concludiECancella(id))]
+      };
+    }
+
+    dlg = LogicaLab.ui.dialog('Concludi la lezione', pannello, { spiega: [], passi: lista, noBackdropClose: true, classe: 'conc-libro' });
+    dlg.querySelector('.ll-libro__titolo').before(el('p', 'conc-sopra', 'Palestra di logica'));
+    vai('sessioni');
+    lista.children[0].focus();
   }
 
   /* ---------- Conferme dopo il ricaricamento ---------- */

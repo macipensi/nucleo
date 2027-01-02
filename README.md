@@ -152,6 +152,19 @@ La usano Logica Lab (dalla suite 1.64.0) e Labirinti, dal 29 dicembre 2026, e Ci
 
 La prima volta che si apre in un browser dopo il passaggio, una suite cancella le proprie sessioni, partite e lezioni di prima; le impostazioni restano.
 
+## «Concludi lezione» a schede e resoconto a striscia
+Spento finché una suite non scrive `concludiSchede: true` in `shared/js/suite.js`: nessun altro file da aggiungere. Poiché la lezione è comune, il dialog
+che si vede è quello della suite della pagina aperta.
+
+- **Dialog [finestra]** (`activity-report.js`): tab [schede] «Sessioni», «Lezione», «Dati per le app», «Conferma», in qualsiasi ordine; la spunta segna ciò
+  che si è già copiato e sparisce se dopo si lavora ancora. Si cancella solo da «Conferma».
+- **Resoconto** (`certificate.js`): una striscia PNG larga 1200 px, uguale per sessione e lezione, con il simbolo di ogni app, un quadretto per prova
+  (al primo colpo = senza errori né aiuti), una frase facoltativa e «Copia immagine» / «Scarica PNG». Niente PDF né QR; il codice `LLR1` si copia ancora.
+  Anche il «Resoconto di sessione» aperto dalla colonna diventa la striscia.
+- **Simboli:** `logo` (in `shared/loghi/`, serve `data-root` nella pagina) o, se manca, `icon` di `apps.js`.
+- La frase sta solo nell'immagine: resta nella scheda del browser (`palestra.lezione.frasi`) e si cancella con la lezione.
+- Da provare: incollare in Google Slides sui PC di scuola, Safari, LIM, tocco.
+
 ## Colonna della sessione
 `js/tiles.js` crea `.tiles-col`, una colonna con due zone, ognuna con la propria cornice. Zona 1, `.tiles`: fascia `.tiles__head` nel colore della sessione
 («Sessione», nome, orario; grigia se non è in corso), corpo `.tiles__body` e «Resoconto di sessione». Zona 2, `.tiles-extra`:

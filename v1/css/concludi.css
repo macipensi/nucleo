@@ -59,3 +59,40 @@
   .conc-esiti li { grid-template-columns: auto minmax(0, 1fr); }
   .conc-esiti .btn { grid-column: 2; justify-self: start; }
 }
+
+/* ---------- A schede (`concludiSchede: true` in suite.js), e il resoconto a striscia ---------- */
+.conc-sopra { margin: 0 0 .6rem; font-size: 1.05rem; font-weight: 600; }
+.conc-libro.ll-libro .ll-libro__titolo { font-size: 1.7rem; font-weight: 700; margin-bottom: .2rem; }
+.conc-libro .ll-libro__spiega .conc-quando { font-size: 1rem; border-bottom: 1px solid var(--pag-line); padding-bottom: .9rem; margin-bottom: 1rem; }
+.conc-libro.ll-libro .ll-libro__spiega h3.conc-etichetta {
+  display: inline-block; margin: 0 0 .9rem; padding: .35rem 1.2rem; font-size: 1.15rem; background: var(--pag-on); color: var(--pag); border-radius: 999px;
+}
+.conc-schede { display: grid; gap: .15rem; }
+.conc-scheda {
+  display: flex; align-items: center; gap: .65rem; min-height: 40px; padding: .25rem .5rem; font: inherit; text-align: left; cursor: pointer;
+  background: transparent; color: inherit; border: 0; border-radius: var(--radius-sm);
+}
+.conc-scheda:hover { background: color-mix(in srgb, var(--pag-on) 10%, var(--pag)); }
+.conc-scheda[aria-selected="true"] { background: color-mix(in srgb, var(--pag-on) 18%, var(--pag)); font-weight: 700; }
+.conc-scheda .ll-res, .conc-tondo { flex: none; width: 28px; height: 28px; }
+.conc-tondo { display: grid; place-items: center; border: 2px solid currentColor; border-radius: 50%; font-size: .9rem; font-weight: 700; }
+.conc-fatta { font-weight: 700; }
+.conc-solo-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.conc-pannello { display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.conc-pannello > .field, .conc-pannello > .conc-frase, .conc-pannello > .att-codice, .conc-pannello > .conc-sessioni, .conc-pannello > .who { width: 100%; max-width: 600px; }
+.conc-sessioni { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; border-bottom: 1px solid var(--line); }
+.conc-striscia { display: block; width: 100%; max-width: 600px; border: 0; border-radius: 0; }
+.conc-frase { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; min-width: 0; }
+.conc-frase legend { font-weight: 600; margin-bottom: .35rem; padding: 0; }
+.conc-frase .text-input { width: 100%; }
+.conc-riga { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+@media (max-width: 860px) {
+  .conc-schede { display: flex; justify-content: space-between; gap: 0; }
+  .conc-scheda { min-height: 44px; justify-content: center; gap: .35rem; padding: .25rem; }
+  .conc-scheda:not([aria-selected="true"]) .conc-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .conc-libro.ll-libro .ll-libro__titolo { font-size: 1.3rem; }
+  .conc-sopra { margin-bottom: .25rem; }
+}
+:root[data-testo="enorme"] .conc-schede { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; }
+:root[data-testo="enorme"] .conc-scheda:not([aria-selected="true"]) .conc-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-height: 700px) { .conc-scheda { min-height: 34px; padding-block: .1rem; } .conc-libro.ll-libro .ll-libro__titolo { font-size: 1.4rem; } }

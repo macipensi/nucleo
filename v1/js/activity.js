@@ -65,6 +65,10 @@ LogicaLab.activity = (function () {
     (LogicaLab.apps || []).forEach(function (a) {
       const g = (LogicaLab.gruppi || []).filter(x => x.id === a.gruppo)[0];
       app[a.id] = { nome: a.breve || a.title || a.id, serie: g ? g.titolo : '' };
+      /* Il simbolo, per la striscia del resoconto (certificate.js): il logo con il suo indirizzo intero, perché la legge anche un'altra suite. */
+      if (a.icon) app[a.id].icon = a.icon;
+      const radice = typeof document !== 'undefined' && document.body && document.body.dataset && document.body.dataset.root;
+      if (a.logo && radice && typeof location !== 'undefined') app[a.id].logo = new URL(radice + 'shared/loghi/' + a.logo, location.href).href;
     });
     const voce = { nome: QUI.nome, chiaveFile: QUI.chiaveFile, app: app };
     if (JSON.stringify(voce) === JSON.stringify(prima)) return;
@@ -250,6 +254,7 @@ LogicaLab.activity = (function () {
     db.items = db.items.filter(a => a.id !== id);
     if (db.current === id) db.current = null;
     write(db);
+    if (anchePrima) { try { sessionStorage.removeItem('palestra.lezione.frasi'); } catch (e) { /* ignora */ } }     // testi scritti per il resoconto
     if (tab() === id) setTab(null);
   }
 
