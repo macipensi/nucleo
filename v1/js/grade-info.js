@@ -107,6 +107,10 @@
     corpo.appendChild(righe(info));
     if (app.passi) corpo.appendChild(el('p', 'grade-info__passi', app.passi));
     if (anteprima) corpo.appendChild(pattoBox());
+    else if (id === 'maestro' && LL.demo) {
+      corpo.appendChild(el('p', 'grade-info__passi', 'Di solito la Leggenda si apre con un patto: una sessione con un obiettivo portata a termine, ' +
+        'alcune prove di Impresa risolte e un obiettivo per la sessione in corso. In dimostrazione è già aperta.'));
+    }
   }
 
   /* Chiamata da level-hints.js quando si prova a scegliere la Leggenda e il patto non è completo. */

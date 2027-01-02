@@ -10,6 +10,7 @@
    2. ogni pagina delle suite si apre con il nucleo di questa cartella, senza errori, e «Tutte le suite» c'è solo nelle loro home;
    3. mini-giro: una sessione iniziata (in Circuiti anche con una prova svolta) si ritrova dopo aver ricaricato, anche passando da main al ramo e viceversa;
    4. giro tra due suite: ingresso con la chiave, una sessione in Logica Lab e una in Labirinti, «Concludi e cancella»;
+      e con ?demo nell'indirizzo i dati salvati non cambiano;
    5. elenco delle suite che usano i file cambiati, per REGISTRO.md.
    Le pagine si aprono al loro indirizzo vero, ma ogni file viene letto dal disco: i siti pubblicati non sono toccati.
    Esce con 0 se si può unire, 1 se qualcosa non va, 2 se i controlli non possono partire. */
@@ -310,6 +311,47 @@ async function giroTraSuite(browser) {
   return { titolo: 'Giro tra due suite: ' + nome(A) + ' e ' + nome(B) + (insieme ? ', con la lezione comune' : ', ognuna per conto suo'), guai };
 }
 
+/* ---------- Dimostrazione (?demo) ---------- */
+/* Con qualcosa già salvato in tutte le app del mini-giro, si rifà tutto in dimostrazione, lezione con la chiave e «Concludi e cancella»
+   compresi: alla fine ciò che era salvato deve essere identico. Poi «Esci». */
+async function giroDimostrazione(browser) {
+  const guai = [];
+  const stato = nuovoStato(NUCLEO);
+  const { contesto, pagina } = await apriContesto(browser, stato);
+  let passo = '';
+  /* Object.entries legge l'archivio vero, senza passare dai metodi che la dimostrazione sostituisce. */
+  const veri = () => pagina.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  const vai = async (g, coda) => { passo = 'aprire ' + g.pagina; await pagina.goto(SITO + '/' + g.pagina + (coda || ''), { waitUntil: 'load' }); };
+  const fai = async (g, gesti) => { for (const [n, gesto] of gesti) { passo = n + ' in ' + g.pagina; await gesto(pagina); } };
+  try {
+    for (const g of GIRI) { await vai(g); await fai(g, [...g.inizia, ...(g.prova || [])]); }
+    await pagina.evaluate(() => sessionStorage.clear());
+    const [A] = GIRI, [regole, ...inizia] = CON_IL_NUCLEO;
+    await vai(A, '?demo');
+    const prima = await veri();
+    for (const g of GIRI) {
+      await vai(g);
+      const vede = await pagina.evaluate(() => ({ demo: !!LogicaLab.demo, sessioni: LogicaLab.session.list().length }));
+      if (!vede.demo) stato.errori.push('in ' + g.pagina + ' la dimostrazione non continua');
+      if (g === A && vede.sessioni) stato.errori.push('si vedono sessioni salvate');
+      await pagina.locator('#ll-demo button').waitFor();
+    }
+    await vai(A);
+    await fai(A, [...ENTRA, ...inizia, ...CONCLUDI]);
+    passo = 'confrontare i dati salvati';
+    if (await veri() !== prima) stato.errori.push('i dati salvati sono cambiati');
+    passo = 'premere «Esci»';
+    await pagina.keyboard.press('Escape');
+    await Promise.all([pagina.waitForEvent('load'), pagina.click('#ll-demo button')]);
+    const dopo = await pagina.evaluate(() => ({ demo: !!LogicaLab.demo, sessioni: LogicaLab.session.list().length,
+      resti: Object.keys(sessionStorage).filter(k => k.startsWith('demo.')) }));
+    if (dopo.demo || dopo.resti.length) stato.errori.push('dopo «Esci» la dimostrazione resta');
+  } catch (e) { stato.errori.push('non riesco a ' + passo + ' (' + e.message.split('\n')[0] + ')'); }
+  await contesto.close();
+  if (stato.errori.length) guai.push(unaVolta(stato.errori));
+  return { titolo: 'Dimostrazione: con ?demo i dati salvati non cambiano', guai };
+}
+
 /* ---------- 5. Suite da ricontrollare ---------- */
 function daRicontrollare(usatiDa) {
   const nuovi = git(NUCLEO, 'ls-files', '--others', '--exclude-standard', '--', 'v1', 'v2');
@@ -339,7 +381,7 @@ function daRicontrollare(usatiDa) {
     if (diversi(RAMI).length) console.log('Con questi rami delle suite: ' + diversi(RAMI).join(', ') + '. Le altre sono al main.');
     console.log('Controlli in corso: circa due minuti.');
     /* Prima il browser, poi i test: insieme si rallentano e le attese del mini-giro potrebbero scadere. */
-    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser)]), await eseguiTest()];
+    const esiti = [await apriPagine(browser, usatiDa), ...await Promise.all([miniGiro(browser, nucleoMain), giroTraSuite(browser), giroDimostrazione(browser)]), await eseguiTest()];
     esiti.forEach(e => {
       console.log((e.guai.length ? 'KO  ' : 'ok  ') + e.titolo);
       e.guai.sort().forEach(g => console.log('    - ' + g));
