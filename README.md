@@ -171,6 +171,24 @@ Li carica solo la pagina che li include; le altre non cambiano.
 - `LogicaLab.vite.disegno('Sfida')` dà il solo disegno di una vite, anche senza `#level`; serve comunque il foglio di stile.
 - Una suite che ha una sua copia la **sostituisce**: caricarle entrambe dà due menu.
 
+## Guida «Come si usa»
+`js/guida.js` e `css/guida.css`: «Come si usa» diventa un dialog [finestra] a tab [schede]: «A che cosa serve», «I comandi», una per grado.
+La Leggenda si vede e non si apre. Li carica solo la pagina che li include; senza la chiamata `LogicaLab.guida({…})` resta il «Come si usa» di sempre.
+
+    <link rel="stylesheet" href="https://macipensi.github.io/nucleo/v1/css/guida.css">       <!-- dopo base.css e gradi-vite.css -->
+    …
+    <script src="https://macipensi.github.io/nucleo/v1/js/guida.js"></script>                <!-- dopo ui.js, PRIMA di layout.js -->
+    <script src="https://macipensi.github.io/nucleo/v1/js/layout.js"></script>
+    …                                                                                       <!-- poi l'app chiama LogicaLab.guida({…}) -->
+
+- La forma dei contenuti è scritta in testa a `guida.js`. La chiamata va fatta in uno script della pagina, prima che finisca di caricarsi.
+- La pagina tiene `#rules-details`: il pulsante ⓘ e il conteggio delle aperture restano; i suoi pulsanti («Regole del…») passano in «I comandi».
+- La prima volta si apre da sola (sugli schermi larghi) su «A che cosa serve», anche per chi aveva già visto il «Come si usa» di prima;
+  poi sul grado scelto (con Leggenda: «Impresa»).
+- «Prova tu» la disegna e la controlla l'app, e non deve salvare nulla. Tasti e tocchi nella guida non arrivano alle misure; i tasti non arrivano al gioco.
+- Le viti nelle schede vengono da `gradi-vite.js`: senza, la scheda ha l'iniziale del grado. Caricandolo, la pagina ha anche il menu del grado con le viti.
+- Controlli: `node test/guida.test.js`. Non provati: LIM, PC di scuola, tocco.
+
 ## Pausa tra due schemi
 `LogicaLab.pausa(mostra)`, in `js/layout.js`: lo spazio dello schema resta vuoto per 1 secondo, poi parte `mostra()`, che disegna lo schema nuovo.
 La durata è scritta solo lì. Serve `#board-wrap`: senza, `mostra()` parte subito.
